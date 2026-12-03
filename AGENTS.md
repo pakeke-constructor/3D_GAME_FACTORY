@@ -9,7 +9,8 @@ My background is in gamedev.
 
 ## PROJECT AND GOAL:
 Create a highly opinionated "software factory" for multiplayer 3d games.
-We have a very well-defined structure, and we have stuff like UI, multiplayer-infra, rendering/shaders, and ECS stuff set up and hardcoded for the agents.
+Runs on a VPS.
+Game shouldn't just be "vibe coded", we should have a very well-defined structure. Be opinionated for stuff like UI, multiplayer-infra, rendering/shaders, and ECS stuff. This should be pre-defined for the agents, don't let them trip up.
 
 Additionally, different agents have specialized roles:
 - ORCHESTRATOR AGENT: Works through tasks 1 at a time. 1 branch, 1 agent. No complex merges.
@@ -23,5 +24,12 @@ Using LOVR as rendering framewokr. (LOVR was originally for VR; but in modern da
 ENet for networking.
 Reuses a tonne of abstractions from other projects.
 
-Python for gui.py TUI
+
+### Architecture:
+
+- manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS fleet.
+- gui.py: A TUI using `blessed` that allows the human to inspect the runtime "world state" of the VPS. good for debuggability.
+
+
+### Ideology:
 
