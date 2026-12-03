@@ -19,3 +19,14 @@
 ---@field tint string|number[]? per-instance colour: "#rrggbb[aa]" or linear {r,g,b,a}. Shaders read instance.tint
 ---@field params number[]? per-instance free vec4 {a,b,c,d} for the material shader (instance.params), e.g. hit flash
 ---@field owner integer? peerId of the client that controls this ent's transform (x,y,z,yaw,pitch,roll). NET.md
+-- Visual components (client/components/, DRAW.md): set the field and it draws.
+---@field text string? world text at the ent, facing the camera. English source, shown via loc.tr
+---@field textColor number|number[]? 0xrrggbb or {r,g,b,a}, default white
+---@field textScale number? line height, meters (0.3)
+---@field textOffset number[]? {x,y,z} from the ent
+---@field nametag string? name above the ent's top, constant screen size, fades out past 30 m. Not translated
+---@field height number? ent top above y, for nametag/bar; default = the model's bounds
+---@field health number? with maxHealth: bar above the ent (under the nametag), hidden when full
+---@field maxHealth number?
+---@field billboard string? texture name: camera-facing quad of size `scale`, tinted by `tint`. One draw per texture
+---@field billboardAxis string? "y" = rotate about +Y only (upright: trees, sprites)

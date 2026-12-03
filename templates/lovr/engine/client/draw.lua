@@ -247,7 +247,8 @@ end
 local V, P = lovr.math.newMat4(), lovr.math.newMat4()
 
 -- The whole frame, in this fixed order (RENDER.md), rendered from client.camera into `out` (the window pass, or any
--- texture pass: reuse it, its targets are cached per pass), then submitted. The ONE place frame orchestration lives.
+-- texture pass: reuse it, its targets are cached per pass), then submitted. Returns the submitted passes (shadow,
+-- scene, post..., out). The ONE place frame orchestration lives.
 function client.renderFrame(out)
   local w, h = out:getDimensions()
   local t = targets[out]
@@ -292,5 +293,5 @@ function client.renderFrame(out)
   g.call("drawHud", out)
   lovr.graphics.submit(t.submit)
   client._clearText()
-  return true
+  return t.submit
 end

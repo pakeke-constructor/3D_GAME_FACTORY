@@ -13,11 +13,13 @@ local events = buffer.new()                    -- this tick's forwarded events, 
 local tickNo = 0
 local RESYNC_TICKS = math.floor(net.RESYNC / server.DT)
 local fields, removed, eventArgs = {}, {}, {}  -- scratch: packets are encoded on send, so these are reused
+local dev                                      -- sandbox/live run: devLua is allowed
 
 -- Starts listening: always the in-process channel (local client), plus ENet on args.host (a port) if set.
 function M.start(args)
   hosts[1] = net.localServer()
   if args.host then hosts[2] = net.enetServer(args.host) end
+  dev = args.sandbox or args.live
 end
 
 -- Returns (scratch) the ent's fields that differ from its type defaults, and the default keys it removed (or nil).
@@ -83,6 +85,19 @@ function on.own(id, transform)
   for k, v in pairs(transform) do
     if net.TRANSFORM[k] ~= nil and type(v) == "number" then e[k] = v end
   end
+end
+
+-- Sandbox server_eval: runs `code` (expression or statements) in _G, replies its results.
+function on.devLua(code)
+  if not (dev and from.id) then return end
+  local fn, err = load("return " .. code, "server_eval")
+  if not fn then fn, err = load(code, "server_eval") end
+  local r = fn and { pcall(fn) } or { false, err }
+  r.n = #r
+  for i = 1, r.n do
+    if not net.isPod(r[i]) then r[i] = tostring(r[i]) end
+  end
+  net.send(fromPeer, "devResult", r)
 end
 
 local function handle(ev)

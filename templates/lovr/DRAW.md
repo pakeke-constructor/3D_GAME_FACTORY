@@ -15,6 +15,16 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 - These only RECORD. The frame issues one instanced draw per (model, material) bucket, so 500 rocks = 1 draw.
   Draw raw `pass:` geometry only for debug; it bypasses materials and batching.
 
+## Components (client/components/): set a field, it draws. Fields: components.lua
+- `text` (+ `textColor`, `textScale`, `textOffset`): world text facing the camera; English source, shown via `loc.tr`.
+- `nametag`, and `health`/`maxHealth` (bar, hidden when full): above the ent's top (`height`, else model bounds),
+  constant screen size, fade past 30 m, depth-tested.
+- `billboard = "smoke"` (texture name), size `scale`, `tint`, `billboardAxis = "y"` for upright. One draw per texture.
+- `client.popup(x, y, z, str, {r,g,b}?, scale?)`: floating damage numbers / "+3". Pass translated text.
+- Camera-facing: always `client.facing(axis?)` (one reused quaternion), never your own maths.
+- One stateless file per component: `g.query(field)` in the `draw` (models) or `drawTransparent` (text, bars) event.
+  New ones go next to them; keep each under ~60 lines.
+
 ## Pods (engine/client/pods.lua): zero-allocation client-only entities with logic
 Gibs, sparks, popups, homing pickups, grass: thousands of tiny client-only things. Never ents (no ids, no GC).
 ```lua

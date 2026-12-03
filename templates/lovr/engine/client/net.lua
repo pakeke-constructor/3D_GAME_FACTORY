@@ -34,6 +34,12 @@ function client.sendInput(data)
   if client.peerId then net.send(server, "input", data) end
 end
 
+-- Sandbox server_eval: runs code on the server; the reply lands in client.devResult (sandbox.lua).
+function client.devLua(code)
+  client.devResult = nil
+  net.send(server, "devLua", code)
+end
+
 -- Server sim time, as currently displayed for replicas (lags the server by net.INTERP_DELAY).
 function client.serverTime() return offset and lovr.timer.getTime() + offset - net.INTERP_DELAY or 0 end
 
@@ -106,6 +112,8 @@ function on.set(id, fields, removed)
   if removed then for _, k in ipairs(removed) do set(e, k, nil) end end
   if not mine(e) then sample(e, fields) end
 end
+
+function on.devResult(r) client.devResult = r end
 
 function on.despawn(id)
   g._kill(id)

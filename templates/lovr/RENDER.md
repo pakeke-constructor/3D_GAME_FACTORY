@@ -31,3 +31,9 @@ Engine-set every frame: `time`, and the sun shadow: `shadowMap`, `shadowSampler`
   values: `{ "vignette", mask = "vignette", color = "#ffffff", strength = 0.4 }`.
 - Need a normal or extra buffer for an effect? Reconstruct from `sceneDepth` (e.g. ink edges from depth jumps).
 - Shader errors only show when the game runs: run it after every edit.
+
+## Bench (budgets)
+`lovr . --bench[=frames]` (default 300, after 30 warmup): fixed dt 1/60, seeded RNG, then one line per pass (shadow,
+scene, post, output: draws, culled, CPU memory, mean GPU ms) and a total checked against `bench.lua` budgets. Over budget
+exits 1: run it like a test after adding content or shaders. Counts (draws, VRAM) are deterministic and fail the run;
+timings are only reported unless `frameMs` is set (meaningless on a GPU-less VPS). Draws jump? Something isn't instanced.

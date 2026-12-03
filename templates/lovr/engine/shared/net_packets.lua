@@ -12,4 +12,6 @@ return {
   {"event",   {"int", "int", "pod"}, "s2c"},             -- event index, entMask (bit i-1: arg i is an ent id), {n=, args...}: forwarded g.call
   {"input",   {"pod"}, "c2s"},                           -- data: client.sendInput(data) -> server event input(peerId, data)
   {"own",     {"int", "pod"}, "c2s", "state"},           -- id, transform fields (net.TRANSFORM) of an ent this client owns
+  {"devLua",  {"string"}, "c2s"},                        -- code: sandbox server_eval. Ignored unless the server runs --sandbox/--live
+  {"devResult", {"pod"}, "s2c"},                         -- {n=, true, values... | false, error}: its results, non-POD as strings
 }
