@@ -53,6 +53,7 @@ require("events")
 -- engine client modules (one per domain, each attaches to `client`/`g`):
 require("engine.client.text")
 require("engine.client.assets")
+require("engine.client.pods") -- before draw: its draw handler records ahead of client.renderFrame
 require("engine.client.draw")
 require("materials")
 require("engine.client.net")

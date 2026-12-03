@@ -15,6 +15,19 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 - These only RECORD. The frame issues one instanced draw per (model, material) bucket, so 500 rocks = 1 draw.
   Draw raw `pass:` geometry only for debug; it bypasses materials and batching.
 
+## Pods (engine/client/pods.lua): zero-allocation client-only entities with logic
+Gibs, sparks, popups, homing pickups, grass: thousands of tiny client-only things. Never ents (no ids, no GC).
+```lua
+client.definePod("gib", { model = "gib", material = "rust", gravity = 9.8, life = 2, maxCount = 500,
+  update = function(p, dt) if p.y < 0 then p.y, p.vy = 0, -p.vy * 0.5 end end })
+client.spawnPod("gib", x, y, z, vx, vy, vz, data) -- nil at maxCount
+```
+- `p` fields: `x y z vx vy vz rot scale life data`. The engine moves `p` by its velocity, then calls `update`.
+  `life` = seconds left; set it to 0 to remove. `data` = one payload per pod (eg an ent id, a string).
+- Default draw: `model` at the pod (`scale`, `rot` about +Y) with the def's `material`/`tint`/`params`: one
+  instanced draw for all of them. Or `draw = function(p, pass)` calling `client.drawModel`.
+- `p` is one reused cursor table: never keep it, never store anything else on it.
+
 ## Materials (materials.lua, client only)
 ```lua
 client.defineMaterial("rust",  { shader = "toon", color = "#aa5533", bands = 3 })
