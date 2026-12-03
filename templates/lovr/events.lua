@@ -7,9 +7,7 @@
 g.defineEvent("load")                -- (args): both sides, once. args = client.args (command line + restart args)
 g.defineEvent("tick")                -- (dt): server, fixed 1/60. Runs type update hooks, then flush. engine/server/boot.lua
 g.defineEvent("update")              -- (dt): client, once per frame, real dt. main.lua
-g.defineEvent("draw")                -- (pass): client, record phase: queue client.drawModel calls. Fired by client.renderFrame
-g.defineEvent("drawTransparent")     -- (pass): client, world-space immediate draws (text, bars) after opaque. client.renderFrame
-g.defineEvent("drawHud")             -- (pass): client, 2D screen space (pixels, y down) after post. client.renderFrame
+g.defineEvent("draw")                -- (pass): client, once per frame. The render pipeline hooks in here
 g.defineEvent("quit")                -- (): both sides, before shutdown
 g.defineEvent("keypressed")          -- (key, scancode, repeating): client. main.lua
 g.defineEvent("keyreleased")         -- (key, scancode): client
