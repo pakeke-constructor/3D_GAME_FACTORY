@@ -34,6 +34,7 @@ projects/<project_id>/**: projects. Each one gets a git-repo.
 manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS fleet.
 gui.py: A TUI using `blessed`, allowing human to view the runtime of the VPS.
 ```
+note: skullx11 is a love2d project that we take some ideas from. 
 
 ## Principles:
 
