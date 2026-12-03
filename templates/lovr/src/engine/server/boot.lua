@@ -1,5 +1,5 @@
 -- Server Lua state entry. ALWAYS a lovr.thread, even in singleplayer, so `client` is nil here and misplaced calls
--- fail immediately. Started by engine/client/boot.lua with (args, quit channel). Never loads client/.
+-- fail immediately. Started by src/engine/client/boot.lua with (args, quit channel). Never loads src/systems/client/.
 lovr = {} -- threads start without it
 for _, m in ipairs({ "filesystem", "timer", "thread", "data", "math", "physics" }) do lovr[m] = require("lovr." .. m) end
 local args, quit = ...
@@ -29,7 +29,7 @@ require("events")
 local net = require("engine.server.net")
 g.requireFolder("content")
 g.requireFolder("systems/shared")
-loc.lock() -- systems/server/ can't register strings: the server never translates
+loc.lock() -- src/systems/server/ can't register strings: the server never translates
 g.requireFolder("systems/server")
 
 g.call("load", args)

@@ -221,7 +221,7 @@ local function renderShadow(target)
   flush(shadowPass, "shadow")
 end
 
-local chain = {} -- post.lua resolved: {shader, sends}
+local chain = {} -- src/post.lua resolved: {shader, sends}
 for i, def in ipairs(require("post")) do
   local shader = client.postShader(def[1])
   chain[i] = { shader = shader, sends = sendsOf("post '" .. def[1] .. "'", def, shader) }

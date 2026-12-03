@@ -34,7 +34,7 @@ function client.sendInput(data)
   if client.peerId then net.send(server, "input", data) end
 end
 
--- Sandbox server_eval: runs code on the server; the reply lands in client.devResult (sandbox.lua).
+-- Sandbox server_eval: runs code on the server; the reply lands in client.devResult (src/sandbox.lua).
 function client.devLua(code)
   client.devResult = nil
   net.send(server, "devLua", code)

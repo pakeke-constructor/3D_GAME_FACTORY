@@ -5,7 +5,7 @@
 
 ---------------------------------------------------------------- engine (don't remove; the engine fires these)
 g.defineEvent("load")                -- (args): both sides, once. args = client.args (command line + restart args)
-g.defineEvent("tick")                -- (dt): server, fixed 1/60. Runs type update hooks, then flush. engine/server/boot.lua
+g.defineEvent("tick")                -- (dt): server, fixed 1/60. Runs type update hooks, then flush. src/engine/server/boot.lua
 g.defineEvent("update")              -- (dt): client, once per frame, real dt. main.lua
 g.defineEvent("draw")                -- (pass): client, record phase: queue client.drawModel calls. Fired by client.renderFrame
 g.defineEvent("drawTransparent")     -- (pass): client, world-space immediate draws (text, bars) after transparent. Same

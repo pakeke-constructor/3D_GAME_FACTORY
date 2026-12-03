@@ -1,4 +1,4 @@
--- Client Lua state (main thread). Never loads systems/server/. The server always runs in its own thread (engine/server/boot.lua).
+-- Client Lua state (main thread). Never loads src/systems/server/. The server always runs in its own thread (src/engine/server/boot.lua).
 require("engine.shared.g")
 local buffer = require("string.buffer")
 
@@ -66,6 +66,6 @@ if client.args["loc-dump"] then loc.writeDump(); os.exit(0) end
 
 client.connect(client.args)
 if not client.args.join then -- joining a remote server: no local one
-  server = lovr.thread.newThread("engine/server/boot.lua")
+  server = lovr.thread.newThread("src/engine/server/boot.lua")
   server:start(client.args, quit)
 end

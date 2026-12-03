@@ -15,11 +15,11 @@
 ---@field roll number? radians around -Z
 ---@field scale number? uniform, default 1
 ---@field model string? model name (assets/models/ basename). Drawn automatically when the type has no draw hook (DRAW.md)
----@field material string? material name (materials.lua). nil = "default": the model's own colours, lit simply
+---@field material string? material name (src/materials.lua). nil = "default": the model's own colours, lit simply
 ---@field tint string|number[]? per-instance colour: "#rrggbb[aa]" or linear {r,g,b,a}. Shaders read instance.tint
 ---@field params number[]? per-instance free vec4 {a,b,c,d} for the material shader (instance.params), e.g. hit flash
 ---@field owner integer? peerId of the client that controls this ent's transform (x,y,z,yaw,pitch,roll). NET.md
--- Visual components (systems/client/, DRAW.md): set the field and it draws.
+-- Visual components (src/systems/client/, DRAW.md): set the field and it draws.
 ---@field text string? world text at the ent, facing the camera. English source, shown via loc.tr
 ---@field textColor number|number[]? 0xrrggbb or {r,g,b,a}, default white
 ---@field textScale number? line height, meters (0.3)

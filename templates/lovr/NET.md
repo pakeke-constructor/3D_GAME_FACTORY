@@ -1,5 +1,5 @@
 # Networking
-There is ALWAYS a server, in its own Lua state (engine/server/boot.lua), even in singleplayer: the local client talks
+There is ALWAYS a server, in its own Lua state (src/engine/server/boot.lua), even in singleplayer: the local client talks
 to it through a thread-Channel transport with the ENet API, so singleplayer and multiplayer run the same code.
 `lovr .` = singleplayer. `lovr . --host=7777` = also accept ENet clients. `lovr . --join=1.2.3.4:7777` = no local server.
 From game code: `client.restart({host = 7777})` / `client.restart({join = "1.2.3.4:7777"})`.
@@ -25,8 +25,8 @@ From game code: `client.restart({host = 7777})` / `client.restart({join = "1.2.3
 `g.defineEvent("hit", {forwardToClient = true})`: when the SERVER fires it, every client re-fires it after the
 same tick's spawns. Use it for juice (sounds, particles); client handlers must be visual-only. Args are POD or ents;
 ents arrive as the client's replica (nil if it doesn't have it; a nil subject drops the event).
-Session events: `peerJoined/peerLeft/input` (server), `connected/disconnected` (client). See events.lua.
+Session events: `peerJoined/peerLeft/input` (server), `connected/disconnected` (client). See src/events.lua.
 
 ## Packets
-All packets are in engine/shared/net_packets.lua (the protocol doc). You should not need new ones: use fields,
+All packets are in src/engine/shared/net_packets.lua (the protocol doc). You should not need new ones: use fields,
 input and forwarded events. Mismatched builds are rejected at connect (hash of packets, events and types).

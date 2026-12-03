@@ -1,4 +1,4 @@
--- Net plumbing shared by both sides: packet codec, transports, content hash. Replication lives in engine/{server,client}/net.lua.
+-- Net plumbing shared by both sides: packet codec, transports, content hash. Replication lives in src/engine/{server,client}/net.lua.
 -- Transports are "hosts" with the lua-enet API (host:service() -> {type, peer, data}, peer:send(data, ch, mode)).
 -- Singleplayer uses a thread-Channel host with the same API, so nothing above here branches on local vs remote.
 local buffer = require("string.buffer")

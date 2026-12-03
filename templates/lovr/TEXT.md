@@ -29,7 +29,7 @@ Strings without `{` or `}` take the fast path (one `Pass:text`). Works in 3D and
 Icons: `client.defineTextIcon("coin", "coin")` (texture name) at load time, then `{coin}` / `{coin scale=2}` inline
 (scale>1 reserves ceil(scale) glyph widths).
 
-Custom effects (systems/client/, load time): `client.defineTextEffect(name, function(args, gl, i, t) ... end)`.
+Custom effects (src/systems/client/, load time): `client.defineTextEffect(name, function(args, gl, i, t) ... end)`.
 Pure function: edit `gl.dx, gl.dy` (offset, line heights), `gl.s` (scale), `gl.r, gl.g, gl.b, gl.a`.
 `i` = char index (spaces count), `t` = seconds. No state: derive everything from `i` and `t`.
 
@@ -38,4 +38,4 @@ Pure function: edit `gl.dx, gl.dy` (offset, line heights), `gl.s` (scale), `gl.r
 `assets/fonts/<loc.locale>/<name>.ttf` wins over `assets/fonts/<name>.ttf` (e.g. `assets/fonts/ja/` for CJK coverage).
 The built-in font is Latin-only (no CJK, no €).
 
-Implementation: engine/client/text.lua, engine/client/text_effects.lua.
+Implementation: src/engine/client/text.lua, src/engine/client/text_effects.lua.

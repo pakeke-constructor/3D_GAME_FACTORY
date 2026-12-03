@@ -1,4 +1,4 @@
-// Per-instance data for auto-batched draws (engine/client/draw.lua). EVERY material shader (both stages) starts with:
+// Per-instance data for auto-batched draws (src/engine/client/draw.lua). EVERY material shader (both stages) starts with:
 //   #include "assets/shaders/lib/instance.glsl"
 // Both stages can then read `instance.tint` (linear rgba, white by default) and `instance.params` (free vec4, from
 // e.params / opts.params; game-defined, e.g. x = hit flash). Never use uniforms for per-ent values.

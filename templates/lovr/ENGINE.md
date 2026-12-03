@@ -4,18 +4,19 @@ even in singleplayer. Primer for LOVR itself: LOVR.md.
 
 ## Layout
 ```
-main.lua            forwards LOVR callbacks into events. Never put game code here
-events.lua          THE event tree (SSOT for game flow). Read it to follow the game
-components.lua      every ent field, documented (LuaLS only)
-content/            one file per ent type: g.defineType(...), + keywords.lua (loc glossary). Loaded on BOTH sides
-systems/<side>/     shared/ server/ client/: systems listen to events (g.on) and give components (ent fields)
-                    behaviour. The folder is the side: systems/server/ never loads on the client and vice versa
-assets/             models/ textures/ shaders/ post/ fonts/, referenced by file basename (DRAW.md). Client only
-engine/             template-owned. Read the docs, not the code
+main.lua                forwards LOVR callbacks into events. Never put game code here
+conf.lua                window/identity. All other Lua is in src/ (the require root: require("engine.shared.g"))
+src/events.lua          THE event tree (SSOT for game flow). Read it to follow the game
+src/components.lua      every ent field, documented (LuaLS only)
+src/content/            one file per ent type: g.defineType(...), + keywords.lua (loc glossary). Loaded on BOTH sides
+src/systems/<side>/     shared/ server/ client/: systems listen to events (g.on) and give components (ent fields)
+                        behaviour. The folder is the side: src/systems/server/ never loads on the client and vice versa
+src/engine/             template-owned. Read the docs, not the code
+assets/                 models/ textures/ shaders/ post/ fonts/, referenced by file basename (DRAW.md). Client only
 ```
-content/cube.lua and systems/server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
-engine with it: replace all three. All folders above are auto-required, recursively, sorted. No manifests.
-Types, events and packets must match on both sides: define types in content/ only. A type defined on one side gets
+src/content/cube.lua and src/systems/server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
+engine with it: replace all three. src/content/ and src/systems/ are auto-required, recursively, sorted. No manifests.
+Types, events and packets must match on both sides: define types in src/content/ only. A type defined on one side gets
 the client rejected ("build mismatch").
 Check your work by running it: scripted tests, screenshots, model sheets, live REPL: SANDBOX.md.
 
@@ -36,7 +37,7 @@ Calling `client.*` on the server errors (it's nil there), and vice versa.
 - Transform: `x, y, z` (meters, Y up, -Z forward), optional `yaw, pitch, roll` (radians), `scale`.
 
 ```lua
--- content/rock.lua
+-- src/content/rock.lua
 g.defineType("rock", {
   model = "rock", hp = 3,                       -- POD values = default fields
   update = function(e, dt) end,                 -- server, every tick
@@ -57,13 +58,13 @@ safe: it can never leak into the next game. `client.args` (also passed to `load`
 (`lovr . --key=value --flag` gives `{key = "value", flag = true}`), overridden by the restart args (POD; `false` clears).
 
 ## Localization
-gettext-style, the English text is the key. Every player-visible string goes through `loc` (details: engine/shared/loc.lua).
+gettext-style, the English text is the key. Every player-visible string goes through `loc` (details: src/engine/shared/loc.lua).
 - `local TITLE = loc("Start game")` / `loc.interp("%{n} coins")` / `loc.keyword("pulse", "what it means")` at MODULE TOP
-  LEVEL only, in content/, systems/shared/ or systems/client/. Registering later errors. Use `{context = ...}` for ambiguous text.
+  LEVEL only, in src/content/, src/systems/shared/ or src/systems/client/. Registering later errors. Use `{context = ...}` for ambiguous text.
 - The server never translates: replicate English source text + vars, clients show it with `loc.tr(text, vars)`.
 - Language: `loc.setLocale("fr")` + `client.restart()`. `lovr . --locale=fr` to test. `loc.locale` = current code.
 - Translate: `lovr . --loc-dump`, then `python tools/localization/localize.py [locale ...]` (env OPENAI_API_KEY,
-  LOC_MODEL, optional OPENAI_BASE_URL). Per-game translator prompt: localization/prompt.md. Glossary: content/keywords.lua.
+  LOC_MODEL, optional OPENAI_BASE_URL). Per-game translator prompt: localization/prompt.md. Glossary: src/content/keywords.lua.
 
 ## Text
 All text goes through `client.drawText(pass, str, x, y, z, opts)` (3D and 2D HUD). Rich tags (`{c r=1}red{/c}`,
@@ -72,7 +73,7 @@ All text goes through `client.drawText(pass, str, x, y, z, opts)` (3D and 2D HUD
 ## Drawing
 Immediate mode, auto-instanced: set `e.model = "rock"` (and optionally `e.material`, `e.tint`) and it draws; or call
 `client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)` from a type's `draw` hook every frame. One draw call
-per (model, material), however many ents. Assets by basename, from assets/ (models/, textures/, shaders/, post/, fonts/). Materials: materials.lua.
+per (model, material), however many ents. Assets by basename, from assets/ (models/, textures/, shaders/, post/, fonts/). Materials: src/materials.lua.
 Details and shader rules: DRAW.md. Frame order, post, budgets (`lovr . --bench`): RENDER.md.
 Ready-made visual components (text, nametag, health bar, billboard, popup): set the field, DRAW.md (Components).
 

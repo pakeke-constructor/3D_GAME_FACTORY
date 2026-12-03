@@ -1,6 +1,6 @@
 # Sandbox
 You can't play the game. To check that something works or looks right, boot it from a script, then read the log and
-the images. Code: sandbox.lua (helpers), tools/sandbox/run.py (runner).
+the images. Code: src/sandbox.lua (helpers), tools/sandbox/run.py (runner).
 
 Workflow:
 - Write a script in `.workspace/` (gitignored scratch for scripts, logs, images), e.g. `.workspace/jump_test.lua`.

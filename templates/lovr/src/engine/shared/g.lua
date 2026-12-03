@@ -22,12 +22,12 @@ function g.registry(kind)
   }
 end
 
--- Requires every .lua under `dir` (eg "content"), recursively, sorted, so load order is deterministic.
+-- Requires every .lua under src/`dir` (eg "content"), recursively, sorted, so load order is deterministic.
 function g.requireFolder(dir)
   local fs = lovr.filesystem
-  for _, item in ipairs(fs.getDirectoryItems(dir)) do
+  for _, item in ipairs(fs.getDirectoryItems("src/" .. dir)) do
     local path = dir .. "/" .. item
-    if fs.isDirectory(path) then g.requireFolder(path)
+    if fs.isDirectory("src/" .. path) then g.requireFolder(path)
     elseif item:match("%.lua$") then require((path:sub(1, -5):gsub("/", "."))) end
   end
 end

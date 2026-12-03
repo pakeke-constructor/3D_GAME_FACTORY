@@ -1,4 +1,5 @@
--- Only forwards LOVR callbacks into events (see events.lua). Game code never goes here.
+-- Only forwards LOVR callbacks into events (see src/events.lua). Game code never goes here. All other Lua is in src/.
+lovr.filesystem.setRequirePath("src/?.lua")
 require("engine.client.boot")
 
 function lovr.load() g.call("load", client.args) end

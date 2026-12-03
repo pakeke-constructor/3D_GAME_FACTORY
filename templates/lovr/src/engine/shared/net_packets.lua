@@ -1,6 +1,6 @@
 -- EVERY packet, one line each: s2c|c2s(name, arg types, channel?). List order = wire id (both sides load this file).
 -- Arg types: int, string, pod (table of POD), pod? (optional). Channel: reliable unless "state" (unreliable).
--- Prefer ent fields (auto-synced) and forwardToClient events (events.lua) over new packets.
+-- Prefer ent fields (auto-synced) and forwardToClient events (src/events.lua) over new packets.
 local function s2c(name, schema, channel) return { name = name, schema = schema, dir = "s2c", channel = channel == "state" and 1 or 0 } end
 local function c2s(name, schema, channel) return { name = name, schema = schema, dir = "c2s", channel = channel == "state" and 1 or 0 } end
 

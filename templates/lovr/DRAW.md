@@ -8,14 +8,14 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 
 ## Drawing ents
 - Ent with `model` and no `draw` hook: drawn automatically at its transform (`x y z yaw pitch roll scale`) with
-  `material`, `tint`, `params` (see components.lua).
+  `material`, `tint`, `params` (see src/components.lua).
 - Custom: the type's `draw = function(e, pass) ... end` runs every frame; call `client.drawModel` / `client.drawEnt(e)` in it.
   Visual-only motion (bob, spin) is computed from time + `e.id` here; never written back to the ent.
 - `client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)`, opts = `{material=, tint=, params=}`.
 - These only RECORD. The frame issues one instanced draw per (model, material) bucket, so 500 rocks = 1 draw.
   Draw raw `pass:` geometry only for debug; it bypasses materials and batching.
 
-## Components (systems/client/): set a field, it draws. Fields: components.lua
+## Components (src/systems/client/): set a field, it draws. Fields: src/components.lua
 - `text` (+ `textColor`, `textScale`, `textOffset`): world text facing the camera; English source, shown via `loc.tr`.
 - `nametag`, and `health`/`maxHealth` (bar, hidden when full): above the ent's top (`height`, else model bounds),
   constant screen size, fade past 30 m, depth-tested.
@@ -25,7 +25,7 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 - One stateless file per component: `g.query(field)` in the `draw` (models) or `drawTransparent` (text, bars) event.
   New ones go next to them; keep each under ~60 lines.
 
-## Pods (engine/client/pods.lua): zero-allocation client-only entities with logic
+## Pods (src/engine/client/pods.lua): zero-allocation client-only entities with logic
 Gibs, sparks, popups, homing pickups, grass: thousands of tiny client-only things. Never ents (no ids, no GC).
 ```lua
 client.definePod("gib", { model = "gib", material = "rust", gravity = 9.8, life = 2, maxCount = 500,
@@ -38,7 +38,7 @@ client.spawnPod("gib", x, y, z, vx, vy, vz, data) -- nil at maxCount
   instanced draw for all of them. Or `draw = function(p, pass)` calling `client.drawModel`.
 - `p` is one reused cursor table: never keep it, never store anything else on it.
 
-## Materials (materials.lua, client only)
+## Materials (src/materials.lua, client only)
 ```lua
 client.defineMaterial("rust",  { shader = "toon", color = "#aa5533", bands = 3 })
 client.defineMaterial("ghost", { shader = "hologram", blend = "add", shadow = false, scan = 12 })
@@ -48,7 +48,7 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
   back-to-front, no depth write), `shadow` (default true), `cull` ("back"/"front").
 - Every other key is sent to the shader by name: number, `{x,y,z,w}`, `"#rrggbb[aa]"` (colour, linear vec4), other
   string = texture. A key the shader doesn't declare errors on first use. Variables a material doesn't set are ZERO.
-- No `material` = material "default" (materials.lua, assets/shaders/default.glsl): the model's own glTF colours/textures,
+- No `material` = material "default" (src/materials.lua, assets/shaders/default.glsl): the model's own glTF colours/textures,
   tinted, simple sun.
 
 ## Shaders (game-owned: rewrite freely for the look)
