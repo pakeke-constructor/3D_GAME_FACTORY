@@ -48,26 +48,23 @@ end
 
 g.ents = {} ---@type table<integer, Ent> [id] = ent. Removed means g.ents[id] == nil
 local list, dirty = {}, false -- spawn order; compacted on flush
-local queries = {} -- [field] = ents having it, rebuilt every flush
-
-local function copy(v)
-  if type(v) ~= "table" then return v end
-  local t = {}
-  for k, x in pairs(v) do t[k] = x end
-  return t
-end
+local queries, flushes = {}, 0 -- [field] = {field =, flushes =, [q] = first ent, [ent] = next ent}: linked list, reused
 
 -- Internal: inserts an ent with a given id. Used by server.spawn / client.spawn / net replicas. Visible to g.ents
--- immediately, to g.query from the next flush.
+-- immediately, to g.query from the next flush. Re-adding an id (net resync) replaces the old copy.
 function g._add(id, typeName, fields)
   local def = types.get(typeName)
   local e = {}
   for k, v in pairs(def) do
-    if type(v) ~= "function" and k ~= "name" then e[k] = copy(v) end
+    if type(v) == "table" then
+      local t = {}
+      for i, x in pairs(v) do t[i] = x end
+      e[k] = t
+    elseif type(v) ~= "function" and k ~= "name" then e[k] = v end
   end
-  for k, v in pairs(fields or {}) do e[k] = v end
+  if fields then for k, v in pairs(fields) do e[k] = v end end
   e.id, e.type = id, typeName
-  if g.ents[id] then g.ents[id].dead, dirty = true, true end -- re-add (net resync) replaces the old copy
+  if g.ents[id] then g.ents[id].dead, dirty = true, true end
   g.ents[id] = e
   list[#list + 1] = e
   return e
@@ -81,39 +78,46 @@ function g._kill(id)
   return true
 end
 
--- Applies kills and rebuilds query lists. Called once per tick/frame by the engine.
+-- Applies kills and invalidates queries. Called once per tick/frame by the engine.
 function g.flush()
-  if dirty then
-    local n = 0
-    for i = 1, #list do
-      local e = list[i]
-      list[i] = nil
-      if e.dead then
-        if g.ents[e.id] == e then g.ents[e.id] = nil end
-      else n = n + 1; list[n] = e end
-    end
-    dirty = false
+  flushes = flushes + 1
+  if not dirty then return end
+  local n = 0
+  for i = 1, #list do
+    local e = list[i]
+    list[i] = nil
+    if e.dead then
+      if g.ents[e.id] == e then g.ents[e.id] = nil end
+    else n = n + 1; list[n] = e end
   end
-  for field in pairs(queries) do queries[field] = nil end
+  dirty = false
 end
 
--- Iterates live ents that have `field` (e.g. `for e in g.query("model") do`). Cached per flush; skips ents whose field
--- went nil or that died since. Ents spawned this tick show up next tick.
+local function step(q, e)
+  e = q[e]
+  while e and (e[q.field] == nil or e.dead) do e = q[e] end
+  return e
+end
+
+-- Iterates live ents that have `field` (e.g. `for e in g.query("model") do`), in spawn order. Allocation-free. Cached
+-- per flush: skips ents whose field went nil or that died since; ents spawned this tick show up next tick.
 function g.query(field)
   local q = queries[field]
-  if not q then
-    q = {}
-    for i = 1, #list do
-      local e = list[i]
-      if e[field] ~= nil and not e.dead then q[#q + 1] = e end
+  if not q then q = { field = field }; queries[field] = q end
+  if q.flushes ~= flushes then
+    local e = q[q]
+    while e do
+      local nxt = q[e]
+      q[e] = nil; e = nxt
     end
-    queries[field] = q
+    local prev = q
+    for i = 1, #list do
+      e = list[i]
+      if e[field] ~= nil and not e.dead then q[prev] = e; prev = e end
+    end
+    q.flushes = flushes
   end
-  local i = 0
-  return function()
-    repeat i = i + 1 until not q[i] or (q[i][field] ~= nil and not q[i].dead)
-    return q[i]
-  end
+  return step, q, q
 end
 
 -- Ent by id, or nil if missing/dead. Use this to follow id references.
@@ -126,8 +130,7 @@ end
 
 local events = g.registry("event")
 g.events = events
-local handlers = {} -- [name] = {fn...}
-local depth = 0
+local handlers, forwarded = {}, {} -- [name] = {fn...} / [name] = def, if def.forwardToClient
 g.trace = false -- set true for one frame to print the indented g.call tree
 
 -- def.forwardToClient: when the server fires it, clients re-fire it (visual-only handlers). def.index = net id.
@@ -136,6 +139,7 @@ function g.defineEvent(name, def)
   def.name, def.index = name, #events.list + 1
   events.add(name, def)
   handlers[name] = {}
+  if def.forwardToClient then forwarded[name] = def end
 end
 
 -- Registers a handler at load time (module top level). Order = require order (deterministic).
@@ -144,19 +148,23 @@ function g.on(name, fn)
   hs[#hs + 1] = fn
 end
 
+-- Trace indent = g.call frames on the stack. Computed, not counted, so an error can't leave it wrong.
+local function traceDepth(level, depth)
+  local info = debug.getinfo(level, "f")
+  if not info then return depth end
+  return traceDepth(level + 1, info.func == g.call and depth + 1 or depth)
+end
+
 -- Fires an event: handlers in registration order, then the hook g.types[arg1.type][name] when arg1 is an ent.
 function g.call(name, arg1, ...)
   local hs = handlers[name] or error("Unknown event: " .. tostring(name), 2)
-  if g.trace then print(string.rep("  ", depth) .. name, arg1 and (type(arg1) == "table" and arg1.id or arg1) or "") end
-  local def = events.get(name)
-  if def.forwardToClient and g.forward then g.forward(def, arg1, ...) end
-  depth = depth + 1
+  if g.trace then print(string.rep("  ", traceDepth(3, 0)) .. name, type(arg1) == "table" and arg1.id or arg1) end
+  if forwarded[name] and g.forward then g.forward(forwarded[name], arg1, ...) end
   for i = 1, #hs do hs[i](arg1, ...) end
   if type(arg1) == "table" and arg1.id and g.ents[arg1.id] == arg1 then
     local hook = types.get(arg1.type)[name]
     if hook then hook(arg1, ...) end
   end
-  depth = depth - 1
 end
 
 return g

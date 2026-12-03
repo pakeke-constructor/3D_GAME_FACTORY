@@ -3,8 +3,8 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 
 ## Assets (by name, lazy, idempotent)
 - `models/**/<name>.glb|.gltf|.obj`, `textures/**/<name>.png|...`: the name is the file basename, unique per folder
-  (duplicates error at startup). Loaded on first use. `client.model(name)`, `client.texture(name)`, `client.isModel(name)`,
-  `client.modelBounds(name) -> minx, maxx, miny, maxy, minz, maxz`. Unknown names error.
+  (duplicates error at startup). Loaded on first use: `client.model(name)` (LOVR Model), `client.texture(name)`,
+  `client.shader(name)`. Unknown names error; `client.isModel(name)` is the soft check.
 
 ## Drawing ents
 - Ent with `model` and no `draw` hook: drawn automatically at its transform (`x y z yaw pitch roll scale`) with
@@ -25,7 +25,8 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
   back-to-front, no depth write), `shadow` (default true), `cull` ("back"/"front").
 - Every other key is sent to the shader by name: number, `{x,y,z,w}`, `"#rrggbb[aa]"` (colour, linear vec4), other
   string = texture. A key the shader doesn't declare errors on first use. Variables a material doesn't set are ZERO.
-- No `material` = "default" (shaders/default.glsl): the model's own glTF colours/textures, tinted, simple sun.
+- No `material` = material "default" (materials.lua, shaders/default.glsl): the model's own glTF colours/textures,
+  tinted, simple sun.
 
 ## Shaders (game-owned: rewrite freely for the look)
 - `shaders/<name>.glsl`: fragment stage, `vec4 lovrmain()`. Optional `shaders/<name>.vert.glsl`, else
@@ -36,6 +37,8 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
   declares a uniform of that name. Opt in by declaring it.
 
 ## Frame (engine/client/draw.lua: client.renderFrame)
-camera -> type draw hooks record -> `client._flush(pass, "opaque")` -> `client._flush(pass, "transparent")` -> clear.
-`client._flush(pass, "shadow")` draws the same buckets with the depth shader. Check `pass:getStats().draws`.
+`client.camera` (position, target) -> type draw hooks record -> `client._uploadBuckets(pass)` (one buffer write per
+frame; empties buckets) -> `client._flush(pass, "opaque")` -> `client._flush(pass, "transparent")`.
+`client._flush(otherPass, "shadow")` draws the same uploaded buckets with the depth shader. `pass:getStats().draws` ==
+bucket count.
 Animated/skinned models can't share a pose across instances: not supported yet.

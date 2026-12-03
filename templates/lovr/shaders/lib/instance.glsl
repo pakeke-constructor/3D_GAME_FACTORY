@@ -1,4 +1,4 @@
-// Per-instance data for auto-batched draws (engine/client/draw.lua). EVERY material shader starts with:
+// Per-instance data for auto-batched draws (engine/client/draw.lua). EVERY material shader (both stages) starts with:
 //   #include "shaders/lib/instance.glsl"
 // Both stages can then read `instance.tint` (linear rgba, white by default) and `instance.params` (free vec4, from
 // e.params / opts.params; game-defined, e.g. x = hit flash). Never use uniforms for per-ent values.
@@ -8,12 +8,13 @@ uniform int InstanceBase;
 
 #ifdef GL_VERTEX_SHADER
 layout(location = 9) flat out int InstanceId;
-// Places the vertex for this instance: sets PositionWorld + Normal, returns the clip position.
+// Moves LOVR's model-space results (PositionWorld, Normal, Tangent) to this instance; returns the clip position.
 vec4 instancePosition() {
   InstanceId = InstanceBase + InstanceIndex;
-  mat4 m = instances[InstanceId].transform * Transform;
-  PositionWorld = vec3(m * VertexPosition);
-  Normal = transpose(inverse(mat3(m))) * VertexNormal;
+  mat4 m = instances[InstanceId].transform;
+  PositionWorld = vec3(m * vec4(PositionWorld, 1.));
+  Normal = cofactor3(mat4x3(m)) * Normal; // cofactor = inverse-transpose up to scale, as LOVR's NormalMatrix
+  Tangent.xyz = mat3(m) * Tangent.xyz;
   return ViewProjection * vec4(PositionWorld, 1.);
 }
 #else

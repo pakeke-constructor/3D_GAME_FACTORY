@@ -1,6 +1,6 @@
 -- Client Lua state (main thread). Never loads server/. The server always runs in its own thread (engine/server/boot.lua).
 require("engine.shared.g")
-local pod = require("engine.shared.pod")
+local buffer = require("string.buffer")
 
 ---@class client
 client = {}
@@ -21,42 +21,31 @@ function client.kill(id)
   return g._kill(id)
 end
 
--- Launch args: the restart cookie if restarted, else command-line `--key=value` / `--flag` (true).
-local function parseArgs()
-  if arg.restart then return pod.decode(arg.restart) end
-  local args = {}
-  for _, a in ipairs(arg) do
-    local k, v = a:match("^%-%-([^=]+)=?(.*)$")
-    if k then args[k] = v == "" or tonumber(v) or v end
-  end
-  return args
+-- Launch args: command-line `--key=value` / `--flag` (true), overridden by the client.restart args.
+client.args = arg.restart and buffer.decode(arg.restart) or {}
+for _, a in ipairs(arg) do
+  local k, v = a:match("^%-%-([^=]+)=?(.*)$")
+  if k and client.args[k] == nil then client.args[k] = v == "" or tonumber(v) or v end
 end
-client.args = parseArgs()
 
-local server, cookie
--- Starts a fresh game instance: the whole Lua state is rebuilt, `args` arrives as client.args. The ONLY way to
--- start a new game, so module-level state never leaks across playthroughs.
+local cookie, server
+-- Starts a fresh game instance: every Lua state is rebuilt. `args` (POD) override the command line in the next
+-- client.args; `false` clears a flag (e.g. {join = false}). The ONLY way to start a new game, so module-level state
+-- never leaks across playthroughs.
 function client.restart(args)
-  cookie = pod.encode(args or {})
+  cookie = buffer.encode(args or {})
   lovr.event.restart()
 end
 
-local function stopServer()
-  if not server then return end
-  lovr.thread.getChannel("server.quit"):push(true)
-  server:wait()
-  server = nil
+local quit = lovr.thread.newChannel() -- per instance, so a stale quit can't reach the next game's server
+function lovr.quit()
+  g.call("quit")
+  if server then quit:push(true); server:wait() end
 end
 
 function lovr.restart()
-  g.call("quit")
-  stopServer()
+  lovr.quit()
   return cookie
-end
-
-function lovr.quit()
-  g.call("quit")
-  stopServer()
 end
 
 require("engine.shared.loc")
@@ -66,18 +55,16 @@ require("engine.client.text")
 require("engine.client.assets")
 require("engine.client.draw")
 require("materials")
-
 require("engine.client.net")
-if not client.args.join then -- joining a remote server: no local one
-  lovr.thread.getChannel("server.quit"):clear()
-  require("engine.shared.net").resetLocal()
-  server = lovr.thread.newThread("engine/server/boot.lua")
-  server:start(client.args)
-end
-client.connect(client.args)
 
 g.requireFolder("content")
 g.requireFolder("shared")
 g.requireFolder("client")
 loc.lock() -- strings registered after this error, so the dump is complete
 if client.args["loc-dump"] then loc.writeDump(); os.exit(0) end
+
+client.connect(client.args)
+if not client.args.join then -- joining a remote server: no local one
+  server = lovr.thread.newThread("engine/server/boot.lua")
+  server:start(client.args, quit)
+end

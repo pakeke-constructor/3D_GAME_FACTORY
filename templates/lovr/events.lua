@@ -4,7 +4,7 @@
 -- {forwardToClient = true}: the server's g.call is re-fired on every client (visual-only handlers there).
 
 ---------------------------------------------------------------- engine (don't remove; the engine fires these)
-g.defineEvent("load")                -- (args): both sides, once. args = restart/launch args table (engine/*/boot.lua)
+g.defineEvent("load")                -- (args): both sides, once. args = client.args (command line + restart args)
 g.defineEvent("tick")                -- (dt): server, fixed 1/60. Runs type update hooks, then flush. engine/server/boot.lua
 g.defineEvent("update")              -- (dt): client, once per frame, real dt. main.lua
 g.defineEvent("draw")                -- (pass): client, once per frame. The render pipeline hooks in here

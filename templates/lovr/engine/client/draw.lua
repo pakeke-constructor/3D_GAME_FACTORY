@@ -1,24 +1,21 @@
 -- Immediate-mode, auto-instanced model drawing + materials. Docs: DRAW.md.
--- client.drawModel/drawEnt only record; client._flush issues ONE instanced draw per (model, material) bucket.
--- Buckets are emptied every frame, so nothing retained can go stale.
+-- drawModel/drawEnt only record into a bucket per (material, model); each bucket is ONE instanced draw.
+-- Buckets are emptied every frame, so nothing retained can go stale. Warm frames allocate nothing.
 
 ---------------------------------------------------------------- materials
 
 local RESERVED = { shader = true, blend = true, shadow = true, cull = true }
 local materials = g.registry("material")
-local resolved = {} -- [name] = {shader=Shader, sends={{k, v}...}, def=def}; defs are immutable, so never stale
+local resolved = {} -- [name] = {shader, sends = {[var] = value}, blend, cull, shadow}; defs are immutable
 
--- def = {shader = "name" (default "default"), blend = BlendMode? (=> transparent phase), shadow = bool?, cull = CullMode?,
--- any other key = shader variable: number, {x,y,z,w}, "#rrggbb[aa]" colour (-> linear vec4), other string = texture name}.
-function client.defineMaterial(name, def)
-  materials.add(name, def)
-end
+-- def: reserved keys (see RESERVED and DRAW.md); every other key is a shader variable.
+client.defineMaterial = materials.add
 
-local colors = {} -- memo: "#rrggbb[aa]" -> {r, g, b, a} linear
+local colors = {} -- memo: "#rrggbb[aa]" -> linear {r, g, b, a}
 local function color(s)
   local c = colors[s]
   if not c then
-    local h = function(i) return tonumber(s:sub(i, i + 1), 16) / 255 end
+    local function h(i) return tonumber(s:sub(i, i + 1), 16) / 255 end
     local r, gr, b = lovr.math.gammaToLinear(h(2), h(4), h(6))
     c = { r, gr, b, #s == 9 and h(8) or 1 }
     colors[s] = c
@@ -29,19 +26,17 @@ end
 local function resolve(name)
   local r = resolved[name]
   if r then return r end
-  local def = name and materials.get(name) or {}
-  local shaderName = def.shader or "default"
-  local shader = client.shader(shaderName)
+  local def = materials.get(name)
+  local shader = client.shader(def.shader or "default")
   local sends = {}
   for k, v in pairs(def) do
     if not RESERVED[k] then
-      assert(shader:hasVariable(k), ("material '%s': shader '%s' has no variable '%s'"):format(name, shaderName, k))
-      if type(v) == "string" then v = v:sub(1, 1) == "#" and color(v) or client.texture(v) end
-      sends[#sends + 1] = { k, v }
+      assert(shader:hasVariable(k), ("material '%s': shader has no variable '%s'"):format(name, k))
+      sends[k] = type(v) ~= "string" and v or v:sub(1, 1) == "#" and color(v) or client.texture(v)
     end
   end
-  r = { shader = shader, sends = sends, def = def }
-  resolved[name or false] = r
+  r = { shader = shader, sends = sends, blend = def.blend, cull = def.cull or "none", shadow = def.shadow ~= false }
+  resolved[name] = r
   return r
 end
 
@@ -54,22 +49,21 @@ client.scene = {
   ambient = { 0.25, 0.25, 0.3 },
 }
 
----------------------------------------------------------------- buckets
+---------------------------------------------------------------- record
 
-local STRIDE = 24 -- floats per instance: mat4 transform, vec4 tint, vec4 params
-local VEC4S = STRIDE / 4 -- buffer is a flat vec4 array; GLSL reads it as struct Instance (shaders/lib/instance.glsl)
+local STRIDE = 24 -- floats per instance = struct Instance in shaders/lib/instance.glsl (mat4 transform, tint, params)
 local WHITE, ZERO = { 1, 1, 1, 1 }, { 0, 0, 0, 0 }
-local buckets, order = {}, {} -- buckets[material or false][model] = {model, material, n, data}; order = first-use order
+local buckets, order = {}, {} -- buckets[material][modelName] = bucket; order = every bucket, first-use order
 local M = lovr.math.newMat4()
 
+-- Appends M as an instance. Unknown model/material names error on first use.
 local function record(model, material, tint, params)
-  client.model(model) -- unknown names error at the call site
-  local byModel = buckets[material or false]
-  if not byModel then byModel = {}; buckets[material or false] = byModel end
+  material = material or "default"
+  local byModel = buckets[material]
+  if not byModel then byModel = {}; buckets[material] = byModel end
   local b = byModel[model]
   if not b then
-    resolve(material)
-    b = { model = model, material = material or false, n = 0, data = {} }
+    b = { model = client.model(model), mat = resolve(material), n = 0, data = {}, base = 0, count = 0, far = 0 }
     byModel[model] = b
     order[#order + 1] = b
   end
@@ -101,94 +95,104 @@ function client.drawEnt(e)
   record(e.model, e.material, e.tint, e.params)
 end
 
----------------------------------------------------------------- flush
+---------------------------------------------------------------- upload + flush
 
-local function inPhase(b, phase)
-  local def = resolve(b.material).def
-  if phase == "opaque" then return not def.blend end
-  if phase == "transparent" then return def.blend ~= nil end
-  return not def.blend and def.shadow ~= false -- "shadow"
-end
+local buffer, capacity = nil, 0 -- every instance of the frame; grows, never shrinks
+local opaque, transparent = {}, {} -- this frame's non-empty buckets; transparent sorted far to near
+local keys, perm, sorted = {}, {}, {} -- scratch for back-to-front instance sorting
 
--- Back-to-front within the bucket (by instance position vs camera).
+local function fartherInstance(i, j) return keys[i] > keys[j] end
+local function fartherBucket(p, q) return p.far > q.far end
+
+-- Returns b.data with its instances reordered back-to-front from (cx, cy, cz) and sets b.far.
 local function sortInstances(b, cx, cy, cz)
-  local d, items = b.data, {}
-  for i = 0, b.n - 1 do
-    local o = i * STRIDE
+  local d, n = b.data, b.n
+  for i = 1, n do
+    local o = (i - 1) * STRIDE
     local dx, dy, dz = d[o + 13] - cx, d[o + 14] - cy, d[o + 15] - cz
-    items[i + 1] = { dx * dx + dy * dy + dz * dz, { unpack(d, o + 1, o + STRIDE) } }
+    keys[i], perm[i] = dx * dx + dy * dy + dz * dz, i
   end
-  table.sort(items, function(p, q) return p[1] > q[1] end)
-  for i, it in ipairs(items) do
-    for k = 1, STRIDE do d[(i - 1) * STRIDE + k] = it[2][k] end
+  for i = n + 1, #perm do perm[i] = nil end
+  table.sort(perm, fartherInstance)
+  b.far = keys[perm[1]]
+  for i = 1, n do
+    local src, dst = (perm[i] - 1) * STRIDE, (i - 1) * STRIDE
+    for k = 1, STRIDE do sorted[dst + k] = d[src + k] end
   end
-  return items[1][1]
+  return sorted
 end
 
--- Draws this frame's buckets for a phase: "opaque" | "transparent" (blend materials, back-to-front, no depth write) |
--- "shadow" (opaque casters with shadow ~= false, all with shaders/depth.glsl). One instanced draw per bucket.
-function client._flush(pass, phase)
-  local list, total = {}, 0
+-- Moves every recorded instance into the GPU buffer (transparent ones sorted back-to-front from pass's camera) and
+-- empties the buckets for the next frame. Call once per frame, after recording and before any client._flush.
+function client._uploadBuckets(pass)
+  local total = 0
+  for _, b in ipairs(order) do total = total + b.n end
+  if total > capacity then
+    capacity = math.max(total, capacity * 2)
+    buffer = lovr.graphics.newBuffer("float", capacity * STRIDE)
+  end
+  local cx, cy, cz = pass:getViewPose(1)
+  for i = #opaque, 1, -1 do opaque[i] = nil end
+  for i = #transparent, 1, -1 do transparent[i] = nil end
+  local base = 0
   for _, b in ipairs(order) do
-    if b.n > 0 and inPhase(b, phase) then list[#list + 1] = b; total = total + b.n end
-  end
-  if total == 0 then return end
-  if phase == "transparent" then
-    local cx, cy, cz = pass:getViewPose(1)
-    local far = {}
-    for _, b in ipairs(list) do far[b] = sortInstances(b, cx, cy, cz) end
-    table.sort(list, function(p, q) return far[p] > far[q] end)
-  end
-  local buf, base = lovr.graphics.newBuffer("vec4", total * VEC4S), 0
-  for _, b in ipairs(list) do
-    buf:setData(b.data, base * VEC4S + 1, 1, b.n * VEC4S)
-    base = base + b.n
-  end
-  base = 0
-  for _, b in ipairs(list) do
-    local mat = resolve(b.material)
-    local shader = phase == "shadow" and client.shader("depth") or mat.shader
-    pass:push("state")
-    pass:setShader() -- unbinding first zeroes every uniform: no value can leak from the previous bucket
-    pass:setShader(shader)
-    for k, v in pairs(client.scene) do
-      if shader:hasVariable(k) then pass:send(k, v) end
+    if b.n > 0 then
+      local list = b.mat.blend and transparent or opaque
+      list[#list + 1] = b
+      buffer:setData(b.mat.blend and sortInstances(b, cx, cy, cz) or b.data, base * STRIDE + 1, 1, b.n * STRIDE)
+      b.base, b.count, b.n = base, b.n, 0
+      base = base + b.count
     end
-    for _, kv in ipairs(mat.sends) do pass:send(kv[1], kv[2]) end
-    pass:send("Instances", buf)
-    pass:send("InstanceBase", base)
-    if phase == "transparent" then
-      pass:setBlendMode(mat.def.blend, "alphamultiply")
-      pass:setDepthWrite(false)
-    end
-    if mat.def.cull then pass:setCullMode(mat.def.cull) end
-    pass:draw(client.model(b.model), 0, 0, 0, 1, 0, 0, 1, 0, b.n)
-    pass:pop("state")
-    base = base + b.n
   end
+  table.sort(transparent, fartherBucket)
 end
 
--- Empties all buckets. Called once per frame after the last flush.
-function client._clearBuckets()
-  for _, b in ipairs(order) do b.n = 0 end
+-- Draws the uploaded buckets of a phase, one instanced draw each: "opaque" | "transparent" (blend materials,
+-- back-to-front, no depth write) | "shadow" (opaque buckets with shadow ~= false, all with shaders/depth.glsl).
+function client._flush(pass, phase)
+  local shadow = phase == "shadow"
+  pass:push("state")
+  if phase == "transparent" then pass:setDepthWrite(false) end
+  for _, b in ipairs(phase == "transparent" and transparent or opaque) do
+    local mat = b.mat
+    if not shadow or mat.shadow then
+      local shader = shadow and client.shader("depth") or mat.shader
+      -- Binding a shader while none is bound zeroes its uniforms and textures (LOVR 0.19 lovrPassSetShader). Switching
+      -- directly would keep same-named values and leave the rest undefined, so every bucket starts from zero.
+      pass:setShader()
+      pass:setShader(shader)
+      for k, v in pairs(client.scene) do
+        if shader:hasVariable(k) then pass:send(k, v) end
+      end
+      if not shadow then
+        for k, v in pairs(mat.sends) do pass:send(k, v) end
+      end
+      pass:send("Instances", buffer)
+      pass:send("InstanceBase", b.base)
+      if phase == "transparent" then pass:setBlendMode(mat.blend, "alphamultiply") end
+      pass:setCullMode(mat.cull)
+      pass:draw(b.model, 0, 0, 0, 1, 0, 0, 1, 0, b.count)
+    end
+  end
+  pass:pop("state")
 end
 
 ---------------------------------------------------------------- frame (engine.3 takes this over)
 
--- Minimal camera: position + target. Replaced by the render pipeline's camera.
-client.camera = { x = 0, y = 4, z = 8, tx = 0, ty = 0, tz = 0 }
+-- Minimal camera. Replaced by the render pipeline's camera.
+client.camera = { position = { 0, 4, 8 }, target = { 0, 0, 0 } }
 
 -- The whole frame, in order. The ONE place frame orchestration lives.
 function client.renderFrame(pass)
-  local c = client.camera
-  pass:setViewPose(1, M:target(vector(c.x, c.y, c.z), vector(c.tx, c.ty, c.tz)))
+  pass:setViewPose(1, M:target(client.camera.position, client.camera.target))
   for e in g.query("type") do
     local draw = g.types.get(e.type).draw
     if draw then draw(e, pass) elseif e.model then client.drawEnt(e) end
   end
+  client._uploadBuckets(pass)
+  client._clearText()
   client._flush(pass, "opaque")
   client._flush(pass, "transparent")
-  client._clearBuckets()
 end
 
 g.on("draw", client.renderFrame)

@@ -11,6 +11,7 @@ content/            one file per ent type: g.defineType(...). Loaded on BOTH sid
 shared/ server/ client/   game systems. The folder is the side: server/ never loads on the client and vice versa
 engine/             template-owned. Read the docs, not the code
 ```
+content/cube.lua and server/world.lua are a minimal example (a spinning cube): replace them.
 All folders above are auto-required, recursively, sorted. No manifests.
 
 ## Namespaces: what is called where
@@ -46,9 +47,9 @@ g.defineType("rock", {
 - `g.trace = true` prints the indented call tree until set false. Use it to see the real flow.
 
 ## Game lifecycle
-One process = one game. `client.restart(args)` rebuilds every Lua state (server too); args arrive as `client.args`
-and in the `load` event. Module-level state is therefore safe: it can never leak into the next game.
-Command line: `lovr . --key=value --flag` gives `client.args = {key = "value", flag = true}`.
+One process = one game. `client.restart(args)` rebuilds every Lua state (server too). Module-level state is therefore
+safe: it can never leak into the next game. `client.args` (also passed to `load` on both sides) = the command line
+(`lovr . --key=value --flag` gives `{key = "value", flag = true}`), overridden by the restart args (POD; `false` clears).
 
 ## Localization
 gettext-style, the English text is the key. Every player-visible string goes through `loc` (details: engine/shared/loc.lua).

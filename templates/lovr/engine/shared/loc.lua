@@ -13,7 +13,7 @@ Rules:
   local PULSE = loc.keyword("pulse", "An action that triggers a reactor module once") -- glossary term
   loc.tr(e.label, {n = 3})                                     -- lookup-only, for replicated English text
 
-`%{name}` or `%{name:.2f}` (string.format spec) interpolate; `%%{x}` escapes to a literal `%{x}`.
+`%{name}` or `%{name:.2f}` (string.format spec) interpolate.
 Files: localization/strings.json (dump: {keywords = {text: description}, strings = {key: {text, context}}}),
 localization/<locale>.json ({keywords = {text: tr}, strings = {key: tr}}). Missing entries -> English + one warning.
 ]]
@@ -69,15 +69,11 @@ local function translate(k, text)
 end
 
 local function interpolate(text, vars, defaults)
-  if not text:find("%{", 1, true) then return text end
-  return (text:gsub("(%%+){([^}]*)}", function(pct, body)
-    local keep = ("%"):rep(math.floor(#pct / 2))
-    if #pct % 2 == 0 then return keep .. "{" .. body .. "}" end
-    local name, fmt = body:match("^([^:]*):?(.*)$")
+  return (text:gsub("%%{(([^}:]*):?([^}]*))}", function(body, name, fmt)
     local v = vars and vars[name]
     if v == nil and defaults then v = defaults[name] end
-    if v == nil then return keep .. "%{" .. body .. "}" end
-    return keep .. (fmt == "" and tostring(v) or ("%" .. fmt):format(v))
+    if v == nil then return "%{" .. body .. "}" end
+    return fmt == "" and tostring(v) or ("%" .. fmt):format(v)
   end))
 end
 
@@ -92,13 +88,12 @@ function loc.interp(text, vars, meta)
 end
 
 -- loc.keyword(text, description) -> translated keyword. A game term translated first, as a glossary, so every string
--- uses the same word. Declaring the same term twice merges the descriptions.
+-- uses the same word. Declare each term once (shared/keywords.lua); the first description wins.
 function loc.keyword(text, description)
   assert(text ~= "" and description and description ~= "", "loc.keyword needs text and a description")
-  local d = keywords[text]
-  if not (d and d:find(description, 1, true)) then
+  if not keywords[text] then
     if locked then late(text, 3) end
-    keywords[text] = d and d .. " / " .. description or description
+    keywords[text] = description
   end
   return keywordTr[text] or translate(text, text)
 end
@@ -122,9 +117,7 @@ function loc.writeDump()
   local f = assert(io.open(path, "w"))
   f:write(json.encode({ keywords = keywords, strings = entries }), "\n")
   f:close()
-  local n = 0
-  for _ in pairs(entries) do n = n + 1 end
-  print(("loc: wrote %s (%d strings)"):format(path, n))
+  print("loc: wrote " .. path)
 end
 
 setmetatable(loc, { __call = function(_, text, vars, meta) return interpolate(translate(register(text, meta), text), vars) end })

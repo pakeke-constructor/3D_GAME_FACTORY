@@ -5,7 +5,8 @@ to it through a thread-Channel transport with the ENet API, so singleplayer and 
 From game code: `client.restart({host = 7777})` / `client.restart({join = "1.2.3.4:7777"})`.
 
 ## What syncs (nothing to write)
-- Every server ent (id >= 1000) and every field, as long as it is POD. A non-POD field errors on the server.
+- Every server ent (id >= 1000) and every field: values or flat tables of values. Anything else (functions, nested
+  tables) errors on the server.
 - Spawns/despawns are reliable. Field changes go unreliable, repeated for 0.3 s; every ent is fully resynced every
   1 s; a replica nobody mentions for 3 s is dropped (and comes back with the next resync if it still exists).
   So any lost/corrupted state heals itself within ~1 s.
@@ -22,8 +23,8 @@ From game code: `client.restart({host = 7777})` / `client.restart({join = "1.2.3
 
 ## Events
 `g.defineEvent("hit", {forwardToClient = true})`: when the SERVER fires it, every client re-fires it after the
-same tick's spawns. Use it for juice (sounds, particles); client handlers must be visual-only. Ent args arrive as
-the client's replica (nil if it doesn't have it; a nil subject drops the event).
+same tick's spawns. Use it for juice (sounds, particles); client handlers must be visual-only. Args are POD or ents;
+ents arrive as the client's replica (nil if it doesn't have it; a nil subject drops the event).
 Session events: `peerJoined/peerLeft/input` (server), `connected/disconnected` (client). See events.lua.
 
 ## Packets

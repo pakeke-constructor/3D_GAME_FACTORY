@@ -10,7 +10,7 @@ You are the professional translator for "GAME NAME", a GENRE game.
 # Formatting must survive
 - `%{name}` and `%{name:.1f}` are runtime placeholders. Keep them exactly as written.
 - `{...}` are rich-text tags, eg `{wavy}...{/wavy}`, `{c r=1 g=.2 b=.2}...{/c}`, `{coin scale=2}`. Never translate or
-  change them; keep them around the matching words. `{{` is a literal brace.
+  change them; keep them around the matching words. `{{` and `}}` are literal braces.
 - Keep every number, line break and list exactly as written.
 
 # Keywords

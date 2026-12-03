@@ -11,7 +11,9 @@ Strings without `{` or `}` take the fast path (one `Pass:text`). Works in 3D and
 ## Rich text tags
 `"{c r=1 g=.2 b=.2}red{/c} {wavy}hello{/wavy} {coin scale=2} {{literal braces}}"`
 - `{name args}` opens, `{/name}` closes (unclosed tags run to the end). Args are numbers only: `k=1.5`.
-- `{{` and `}}` are literal braces. Unknown tags / bad args / closing an unopened tag error with the position.
+- `{{` and `}}` are literal braces; a lone `{` or `}` errors. So do unknown tags, bad args and closing an unopened tag.
+- Rich layouts are cached per (string, font, wrap, align). A rich string that changes every frame (timer, counter)
+  re-lays out each change: draw the changing part with its own plain call.
 
 | tag | args (defaults) | |
 |---|---|---|
@@ -33,7 +35,7 @@ Pure function: edit `gl.dx, gl.dy` (offset, line heights), `gl.s` (scale), `gl.r
 
 ## Fonts
 `fonts/<name>.ttf|.otf`, referenced by name (`opts.font = "title"`), lazy-loaded. No font / "default" = LOVR's built-in.
-`client.fontLocale = "ja"` makes `fonts/ja/<name>.ttf` win over `fonts/<name>.ttf` (for CJK/Thai coverage).
+`fonts/<loc.locale>/<name>.ttf` wins over `fonts/<name>.ttf` (e.g. `fonts/ja/` for CJK coverage).
 The built-in font is Latin-only (no CJK, no €).
 
 Implementation: engine/client/text.lua, engine/client/text_effects.lua.

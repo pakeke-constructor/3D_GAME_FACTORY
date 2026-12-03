@@ -1,16 +1,14 @@
 -- Server Lua state entry. ALWAYS a lovr.thread, even in singleplayer, so `client` is nil here and misplaced calls
--- fail immediately. Started by engine/client/boot.lua with (args). Never loads client/.
-lovr = lovr or {}
-for _, m in ipairs({ "filesystem", "timer", "thread", "data", "math", "physics" }) do
-  lovr[m] = lovr[m] or require("lovr." .. m)
-end
-local args = ...
+-- fail immediately. Started by engine/client/boot.lua with (args, quit channel). Never loads client/.
+lovr = {} -- threads start without it
+for _, m in ipairs({ "filesystem", "timer", "thread", "data", "math", "physics" }) do lovr[m] = require("lovr." .. m) end
+local args, quit = ...
 
 require("engine.shared.g")
 
 ---@class server
 server = {}
-server.DT, server.MAX_TICKS = 1 / 60, 4
+server.DT = 1 / 60
 server.time = 0 -- sim seconds since load (advances by DT per tick)
 
 local nextId = 1000
@@ -37,26 +35,25 @@ g.requireFolder("server")
 g.call("load", args)
 net.start(args)
 
-local quit = lovr.thread.getChannel("server.quit")
+local types, DT, MAX_TICKS = g.types, server.DT, 4
 local last, debt = lovr.timer.getTime(), 0
 while not quit:peek() do
   local now = lovr.timer.getTime()
   debt, last = debt + now - last, now
   local n = 0
-  while debt >= server.DT and n < server.MAX_TICKS do
-    server.time = server.time + server.DT
+  while debt >= DT and n < MAX_TICKS do
+    server.time = server.time + DT
     net.poll()
-    g.call("tick", server.DT)
+    g.call("tick", DT)
     for e in g.query("type") do
-      local update = g.types.get(e.type).update
-      if update then update(e, server.DT) end
+      local update = types.get(e.type).update
+      if update then update(e, DT) end
     end
     g.flush()
     net.send()
-    debt, n = debt - server.DT, n + 1
+    debt, n = debt - DT, n + 1
   end
-  if n == server.MAX_TICKS then debt = 0 end -- too slow: drop time instead of spiralling
+  if n == MAX_TICKS then debt = 0 end -- too slow: drop time instead of spiralling
   lovr.timer.sleep(0.001)
 end
 g.call("quit")
-quit:pop()
