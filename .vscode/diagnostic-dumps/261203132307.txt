@@ -1,10 +1,7 @@
 Diagnostic Dumper
-Generated: 2026-12-03T16:57:38+13:00
+Generated: 2026-12-03T17:05:38+13:00
 Workspace: c:\_PROGRAMMING\LOVR\_SLOP_MACHINE
-Errors: 2 | Warnings: 0 | Information: 0 | Hints: 1
-
-runtime/agents.py
-  3:8 [HINT] Pylance: "ex6" is not accessed
+Errors: 2 | Warnings: 0 | Information: 0 | Hints: 0
 
 runtime/runtime.py
   8:12 [ERROR] Pylance (reportUndefinedVariable): "pull_bead" is not defined
