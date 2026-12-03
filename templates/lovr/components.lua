@@ -1,0 +1,16 @@
+-- Every ent field, documented. LuaLS typing only: this file is never required.
+-- Ents are POD: numbers, strings, bools and flat tables of those. Refs to other ents are ids, never tables.
+-- A field used by only one type gets a `_` prefix (e.g. `_fuse`) so it can't collide with a future component.
+-- Type defaults: POD values in g.defineType(name, def) are copied onto each new ent.
+
+---@class Ent
+---@field id integer server ents count up from 1000; client-only ents are negative (from -1000)
+---@field type string g.types key. Behaviour lives in g.types.get(e.type), never on the ent
+---@field dead boolean? killed this tick; gone from g.ents after the flush. Use g.get(id) to follow refs
+---@field x number position, meters. Y is up, -Z is forward
+---@field y number
+---@field z number
+---@field yaw number? radians around +Y. Rotation order: yaw, then pitch, then roll
+---@field pitch number? radians around +X
+---@field roll number? radians around -Z
+---@field scale number? uniform, default 1
