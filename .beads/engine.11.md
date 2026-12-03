@@ -48,9 +48,9 @@ Files: `loc.lua` (shared, global-ish like `g`), `keywords.lua`, `localization/{s
   - LLM provider: any OpenAI-compatible endpoint. `OpenAI()` reads OPENAI_API_KEY + optional OPENAI_BASE_URL; model from LOC_MODEL.
   - Lookup API for replicated text: `loc.tr(text, vars?, meta?)` (never registers, warns once if missing).
   - Load-time rule enforced by `loc.lock()`: client locks after requiring client/, server locks after shared/ (before server/). So server/ can't register strings at all (the server never translates, its locale is always "en").
-  - Dump: `lovr . --loc-dump` runs in the client state (content+shared+client already required at boot), writes localization/strings.json, `os.exit(0)`. Needs a window (graphics init); fine on desktop. strings.json shape simplified to `{key: {text, context}}`.
+  - Dump: `lovr . --loc-dump` runs in the client state (content+shared+client already required at boot), writes localization/strings.json, `os.exit(0)`. Opens a window (graphics init); engine.12 makes it windowless. strings.json shape simplified to `{key: {text, context}}`.
   - Locale: `--locale=xx` arg, else saved file `locale` in save dir (`loc.setLocale`), else "en". Loaded eagerly at require (boot requires loc before any content), so no lazy load needed.
   - Dropped `_fallback_locale`: LOVR has no OS-locale source, so the locale is always a shipped code. Re-add with Steam language.
-  - Fonts: `loc.locale` is exposed for the per-locale font lookup (fonts/<locale>/), owned by engine.9/engine.10.
+  - Fonts: text.lua looks in fonts/<loc.locale>/ before fonts/ (no client.fontLocale).
   - Verified: dump json, context duplicates, interp format spec + `%%{` escape + kept missing placeholder, keyword merge, hand-written fr.json, missing-key warning once, late registration errors (points at the caller), server/ registration errors, tag protection in the Python validator. Not verified: CJK screenshot (needs the font lookup + screenshot harness), live LLM run (no key set here).
 

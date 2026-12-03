@@ -26,4 +26,4 @@ Global "don't copy" list from skullx11:
 - The ownership zoo (netOwned, claimBody, spawnOwned, clientHealth prediction).
 - Scattered post-fx modules.
 
-Note: `runtime/runtime.py:new_project` copies `ROOT/template`, but the folder is `templates/lovr`. Fix the path when the template lands.
+To close: whole-template smoke test (server thread, replication, text, pods, restart round-trip); ENGINE.md is the one map for agents and says a type defined on only one side gets the client rejected ("build mismatch").

@@ -49,3 +49,10 @@ Tips to keep in SANDBOX.md: the image tool caches by filename, so use a new name
 Verify: sectional sheet of a template model and a primitive; screenshot_fit of two ents; a 4x4 record of a spinning ent; a 2-process host/client run with a barrier; a failing check gives nonzero exit and the "failed first" message; windowless run still saves images.
 
 Files: `sandbox.lua` (API, loaded only when the sandbox arg is set), `tools/sandbox/run.py`, `SANDBOX.md`, `.gitignore` entry for `.workspace/`.
+
+Loose ends (owned here):
+- Server-thread errors leave the exit code at 0. Detect failure from the log or set the exit code yourself.
+- devLua/devResult packets (engine/shared/net_packets.lua) are yours to add.
+- Text effects use lovr.timer.getTime(). Under fixed dt, add a client clock so they're deterministic.
+- `--loc-dump` opens a window; make it windowless like the sandbox's headless mode.
+- The server can't teleport an owned ent, and there's no headless dedicated server. Fix only if the sandbox needs it (setup_world, player placement).
