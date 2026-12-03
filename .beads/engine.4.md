@@ -7,8 +7,13 @@ created: 2026-12-03 19:56
 Because ents are POD (engine.1), sync can be generic: shallow-diff each ent against `lastSent[id]`. That replaces skullx11's hand-maintained WATCHED list, which its own code calls a "Stopgap" (src/mm/replication.lua:56).
 
 Steal from skullx11 (src/mm/mm.lua, replication.lua):
-- There is always a server. Singleplayer is a server plus a fake host with the same API as lua-enet, so nothing branches on local vs remote. In LOVR, use `lovr.thread` with a Channel, or run in-process.
-- All packets live in one file: `definePacket(name, schema, {dir, channel})`, ids are u8 by definition order, and the decoder drops malformed packets and logs them, never errors.
+- There is always a server, always in its own Lua state (a `lovr.thread`), even in singleplayer. This is required by engine.1: it's how `client.*`/`server.*` separation is enforced. Singleplayer talks to it through a Channel-backed fake host with the same API as lua-enet, so nothing above the transport branches on local vs remote. The dedicated or VPS server runs the same thread code headless.
+- One file every packet goes through (user: "i like the idea of a single file where ALL our packets go through. like `mm.lua`"). Source: `C:/_PROGRAMMING/_skullx11/src/mm/mm.lua:356-440`.
+  - `definePacket(name, schema, {dir = "c2s"|"s2c"|"both", channel})`, all defined in THIS file. Both sides load it, so the u8 ids by definition order match.
+  - One line per packet, with its args and meaning in a trailing comment. The file doubles as the protocol doc.
+  - Schema types: u8/u16/u32/i32, varint, f32, number, string, bool, any (POD). The decoder drops and logs malformed packets and never errors. `dir` is enforced.
+  - `hello(protocolVersion, contentHash)` → `welcome`/`reject`, so mismatched builds are refused at connect, not desynced later (mm.lua:377-379, 444).
+  - With POD field-diffs, the packet list should stay short: hello/welcome/reject, ping/pong, spawn, despawn, set(id, fields), snaps, needSpawn, event (forwarded g.call, engine.7), input (c2s), and devLua/devResult for the live REPL (engine.5). skullx11 has about 40 packets, most of them ownership special-cases.
 - Two channels: reliable (spawn, despawn, events) and sequenced-unreliable (state). Cap datagrams at 1200 bytes to avoid ENet fragmentation.
 - `sendOnChange(peer, name, ...)` dedups repeated sends.
 - Spawn sends only the fields that differ from the type def. Replicas never run init.

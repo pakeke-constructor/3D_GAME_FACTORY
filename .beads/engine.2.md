@@ -13,7 +13,7 @@ Steal from skullx11 (src/g.lua:531-622):
 - meshfx (src/modules/meshfx.lua) is the best immediate-mode pattern there. Effects are pure functions of `(time, placement, config)`, the config is never mutated, `render*` pushes geometry and `flush()` issues one draw. Callers keep only `t`.
 
 Shape:
-- `draw(pass, "sword", x, y, z, scale, angle, ax, ay, az)`, mirroring `Pass:draw`.
+- `client.drawModel("sword", x, y, z, scale, angle, ax, ay, az)`, mirroring `Pass:draw` (batched, see engine.8).
 - Ents carry `model = "sword"`. A default draw path renders `ent.model` at the ent transform. A type's `draw` hook is optional.
 - Animation is stateless: pose from `(name, anim, t)` each frame.
 
