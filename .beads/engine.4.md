@@ -13,7 +13,7 @@ Steal from skullx11 (src/mm/mm.lua, replication.lua):
   - One line per packet, with its args and meaning in a trailing comment. The file doubles as the protocol doc.
   - Schema types: u8/u16/u32/i32, varint, f32, number, string, bool, any (POD). The decoder drops and logs malformed packets and never errors. `dir` is enforced.
   - `hello(protocolVersion, contentHash)` → `welcome`/`reject`, so mismatched builds are refused at connect, not desynced later (mm.lua:377-379, 444).
-  - With POD field-diffs, the packet list should stay short: hello/welcome/reject, ping/pong, spawn, despawn, set(id, fields), snaps, needSpawn, event (forwarded g.call, engine.7), input (c2s), and devLua/devResult for the live REPL (engine.5). skullx11 has about 40 packets, most of them ownership special-cases.
+  - With POD field-diffs, the packet list should stay short: hello/welcome/reject, ping/pong, spawn, despawn, set(id, fields), snaps, needSpawn, event (forwarded g.call, engine.7), input (c2s), and devLua/devResult for the live REPL (engine.12). skullx11 has about 40 packets, most of them ownership special-cases.
 - Two channels: reliable (spawn, despawn, events) and sequenced-unreliable (state). Cap datagrams at 1200 bytes to avoid ENet fragmentation.
 - `sendOnChange(peer, name, ...)` dedups repeated sends.
 - Spawn sends only the fields that differ from the type def. Replicas never run init.

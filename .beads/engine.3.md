@@ -21,9 +21,9 @@ Layout (sketch; finalise while implementing). One obvious place per kind of thin
 - `RENDER.md` in the template: a 30-line map of the above. This is what agents read.
 
 Screenshot harness (blocks ref-agent verification, see .plans/ref.md "Blockers"):
-- "Render scene/effect X from camera Y at times [t...] to png", deterministic with seeded RNG and fixed dt.
-- learning_1's `SHOT=out.png` env (10_world.lua) is the starting point: render N frames, `tex:getPixels():encode()`, quit.
-- A preview mode that renders one material or effect in isolation on a neutral scene. Ref-agents iterate on that.
+- The screenshot API itself lives in engine.12 (sandbox). This issue only makes sure the pipeline can render into an arbitrary texture/camera so the sandbox can use it.
+- Deterministic: seeded RNG and fixed dt while the sandbox runs.
+- Material/effect preview in isolation on a neutral scene = engine.12's `screenshot_object` on a preview mesh with that material.
 
 Import skullx11's vignette (user: "vignette should be imported over") as `post/vignette.glsl`:
 - Source: `C:/_PROGRAMMING/_skullx11/src/modules/vignette/vignette.{lua,png}`. It multiplies the png over the screen, with `color` and `strength`.
