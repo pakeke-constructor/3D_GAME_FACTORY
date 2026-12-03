@@ -4,6 +4,7 @@
 .ex6.history/
 .ex6.worktrees/
 .workspace/
+.refs/
 .EX6_CONTEXT_DUMP*
 tmpclaude-*-cwd
 

@@ -5,7 +5,10 @@ import time
 
 while True:
     time.sleep(0.5)
-    pull_task()
+    bd_t = pull_bead() # beads-style task
+
+    invoke_agent(bd_t)
+
 
 
 

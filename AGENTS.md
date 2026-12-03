@@ -35,5 +35,21 @@ manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS 
 gui.py: A TUI using `blessed`, allowing human to view the runtime of the VPS.
 ```
 
-### Ideology:
+## Principles:
+
+Less code. Every line costs future agents tokens to read. Code nobody owns piles up and becomes a permanent tax. Don't add checks for things that can't happen. Don't add tools without clear evidence they'll be used. Before adding a feature, ask whether it is worth its size.
+
+Idempotency and auto-recovery.
+With networking, it's easy for stuff to get desynced or fragile. Always try to make operations idempotent. Add automatic-recovery in when possible. Prefer SSOTs.
+
+State. Bad state causes most bugs. In order of preference:
+1. Remove the state (compute it instead).
+2. Keep one source of truth (SSOT).
+3. If it must be duplicated, keep the copy short-lived or recompute it often.
+4. Otherwise make it invalidatable, or make its consumers aware it may be stale.
+Test: if someone randomly corrupted memory or state, behaviour may change, but nothing may stay broken.
+
+
+NOTE: Sometimes, following a principle may require a tradeoff.
+
 
