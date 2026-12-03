@@ -103,7 +103,7 @@ def loop():
 
 def new_project(project_id):
     proj = os.path.join(PROJECTS, project_id)
-    shutil.copytree(os.path.join(ROOT, "template"), proj)
+    shutil.copytree(os.path.join(ROOT, "templates", "lovr"), proj)
     git(proj, "init", "-b", "master")
     git(proj, "add", "-A")
     git(proj, "commit", "-m", "init from template")
