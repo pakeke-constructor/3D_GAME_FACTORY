@@ -1,5 +1,5 @@
 # LOVR template: rendering pipeline + entity system
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 19:56
 
@@ -27,3 +27,6 @@ Global "don't copy" list from skullx11:
 - Scattered post-fx modules.
 
 To close: whole-template smoke test (server thread, replication, text, pods, restart round-trip); ENGINE.md is the one map for agents and says a type defined on only one side gets the client rejected ("build mismatch").
+
+## Notes
+- 2026-12-03 21:45: closed. All subs done. tools/sandbox/smoke.lua = whole-template smoke test (server thread, replication, text, pods, restart) passes headless; fixed missing-position crash (defineType defaults x/y/z=0). ENGINE.md states build-mismatch rule.

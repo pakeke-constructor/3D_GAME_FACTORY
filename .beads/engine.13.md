@@ -1,5 +1,5 @@
 # pods: client-side SoA particles with logic (port skullx11 PodSys)
-status: open
+status: closed
 priority: 1
 deps: engine.8
 created: 2026-12-03 21:07
@@ -22,3 +22,6 @@ Don't port:
 
 Keep it small (target: under ~100 lines). Client-only, lives in `engine/client/pods.lua`; short section in DRAW.md or ENGINE.md.
 Verify: 2000 gibs with gravity + bounce, draw count = buckets, ~0 KB allocated over warm frames, screenshot.
+
+## Notes
+- 2026-12-03 21:45: closed. pods.lua (69 lines): client.definePod/spawnPod, SoA per type, swap-remove, 0 alloc with JIT off. Commit 8c93b8a.

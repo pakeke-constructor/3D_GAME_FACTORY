@@ -11,8 +11,10 @@ content/            one file per ent type: g.defineType(...). Loaded on BOTH sid
 shared/ server/ client/   game systems. The folder is the side: server/ never loads on the client and vice versa
 engine/             template-owned. Read the docs, not the code
 ```
-content/cube.lua and server/world.lua are a minimal example (a spinning cube): replace them.
-All folders above are auto-required, recursively, sorted. No manifests.
+content/cube.lua and server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
+engine with it: replace all three. All folders above are auto-required, recursively, sorted. No manifests.
+Types, events and packets must match on both sides: define types in content/ only. A type defined on one side gets
+the client rejected ("build mismatch").
 Check your work by running it: scripted tests, screenshots, model sheets, live REPL: SANDBOX.md.
 
 ## Namespaces: what is called where

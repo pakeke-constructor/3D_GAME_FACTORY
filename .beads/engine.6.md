@@ -1,5 +1,5 @@
 # bench: draw-call budgets + frame performance checks
-status: open
+status: closed
 priority: 2
 deps: engine.3
 created: 2026-12-03 20:30
@@ -18,3 +18,6 @@ Shape:
 - Assert on counts, which are deterministic: draws, shader switches, memory. Report timings but don't fail on them by default.
   - Reason: the VPS probably has no GPU. If rendering runs there through software Vulkan (lavapipe, unverified), timings are meaningless but counts still hold.
 - Useful extra in the debug overlay: draws per material, to spot what should be instanced.
+
+## Notes
+- 2026-12-03 21:45: closed. lovr . --bench[=frames]: fixed dt, seeded RNG, per-pass draws/mem/gpu, budgets in bench.lua (draws, vramMB, optional frameMs), exit 1 over budget. No shader-switch count (no LOVR stat). Commit bdb6b22.

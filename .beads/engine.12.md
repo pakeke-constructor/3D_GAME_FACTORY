@@ -1,5 +1,5 @@
 # sandbox + live REPL: scripted test runner, model/world screenshots (port from Duck Duck Nuke)
-status: open
+status: closed
 priority: 1
 deps: engine.2
 created: 2026-12-03 20:25
@@ -56,3 +56,6 @@ Loose ends (owned here):
 - Text effects use lovr.timer.getTime(). Under fixed dt, add a client clock so they're deterministic.
 - `--loc-dump` opens a window; make it windowless like the sandbox's headless mode.
 - The server can't teleport an owned ent, and there's no headless dedicated server. Fix only if the sandbox needs it (setup_world, player placement).
+
+## Notes
+- 2026-12-03 21:45: closed. sandbox.lua + tools/sandbox/run.py + SANDBOX.md; devLua/devResult gated by --sandbox/--live; --model one-shot sheet. No fixed dt / no host_server helpers (runner passes --host/--join). Commit bdb6b22.

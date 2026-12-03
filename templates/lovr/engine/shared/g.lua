@@ -40,7 +40,7 @@ g.types = types
 -- def: POD values are default fields (copied onto each new ent); functions are hooks, looked up via g.types.get(e.type)
 -- and never copied. Hooks: init(e) on the spawning side, update(e, dt) server, draw(e, pass) client, plus any event name.
 function g.defineType(name, def)
-  def.name = name
+  def.name, def.x, def.y, def.z = name, def.x or 0, def.y or 0, def.z or 0 -- every ent has a position
   types.add(name, def)
 end
 

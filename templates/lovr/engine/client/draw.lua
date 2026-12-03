@@ -100,7 +100,7 @@ end
 
 -- Draws e.model at the ent's transform with e.material, e.tint, e.params. The default for ents without a draw hook.
 function client.drawEnt(e)
-  M:identity():translate(e.x or 0, e.y or 0, e.z or 0)
+  M:identity():translate(e.x, e.y, e.z)
   if e.yaw then M:rotate(e.yaw, 0, 1, 0) end
   if e.pitch then M:rotate(e.pitch, 1, 0, 0) end
   if e.roll then M:rotate(e.roll, 0, 0, -1) end

@@ -207,7 +207,7 @@ local function bound(b, t)
   if not t.id then return grow(b, t[1], t[2], t[3]) end
   local x0, x1, y0, y1, z0, z1 = 0, 0, 0, 0, 0, 0
   if t.model then x0, x1, y0, y1, z0, z1 = client.model(t.model):getBoundingBox() end
-  local m = mat4():translate(t.x or 0, t.y or 0, t.z or 0):rotate(t.yaw or 0, 0, 1, 0):rotate(t.pitch or 0, 1, 0, 0)
+  local m = mat4():translate(t.x, t.y, t.z):rotate(t.yaw or 0, 0, 1, 0):rotate(t.pitch or 0, 1, 0, 0)
     :rotate(t.roll or 0, 0, 0, -1):scale(t.scale or 1)
   for i = 0, 7 do
     grow(b, m:mul(vec3(i % 2 < 1 and x0 or x1, i % 4 < 2 and y0 or y1, i < 4 and z0 or z1)):unpack())

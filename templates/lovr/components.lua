@@ -7,7 +7,7 @@
 ---@field id integer server ents count up from 1000; client-only ents are negative (from -1000)
 ---@field type string g.types key. Behaviour lives in g.types.get(e.type), never on the ent
 ---@field dead boolean? killed this tick; gone from g.ents after the flush. Use g.get(id) to follow refs
----@field x number position, meters. Y is up, -Z is forward
+---@field x number position, meters (default 0). Y is up, -Z is forward
 ---@field y number
 ---@field z number
 ---@field yaw number? radians around +Y. Rotation order: yaw, then pitch, then roll

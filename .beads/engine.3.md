@@ -1,5 +1,5 @@
 # render: structure for shaders/post/screenshots (unopinionated on look)
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 19:56
 
@@ -31,3 +31,6 @@ Import skullx11's vignette (user: "vignette should be imported over") as `post/v
 - Note: skullx11's `setColor` never stores the colour, so it's a no-op bug. Don't port that.
 
 Prior art for shaders to port as starting points: learning_1 10_world `shaders/post_composite.glsl` (ink edges, grading, grain), 7_shadow_mapping (sun shadow: ortho light camera, `lequal`, clear depth 1, compare sampler; main camera is reverse-Z).
+
+## Notes
+- 2026-12-03 21:45: closed. renderFrame phases (record, sun shadow, opaque, transparent+drawTransparent, post chain, drawHud), post.lua + post/vignette, shaders/lib/shadow.glsl, RENDER.md. Returns submitted passes. Commit 7e60672.

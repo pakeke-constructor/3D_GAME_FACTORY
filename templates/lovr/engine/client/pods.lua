@@ -56,7 +56,7 @@ g.on("update", function(dt)
   end
 end)
 
--- Records before client.renderFrame uploads the buckets (boot.lua requires this module before draw.lua).
+-- Records in the draw event, which client.renderFrame fires before it uploads the buckets.
 g.on("draw", function(pass)
   for k = 1, #pods.list do
     local P = pods.list[k]

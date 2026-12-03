@@ -1,5 +1,5 @@
 # components: simple reusable components (text, nametags, billboards, ...)
-status: open
+status: closed
 priority: 2
 deps: engine.1 engine.2
 created: 2026-12-03 20:24
@@ -32,3 +32,6 @@ Out of scope here: `light` (engine.3 owns it), `tint`/`flash` (material inputs, 
 Verify: a screenshot (engine.3 harness) of a test scene with each component, viewed from a couple of angles, to confirm facing and placement. Check draw counts with engine.6: 100 billboards should not be 100 draws.
 
 Files: `client/components/*.lua`, `components.lua` field docs, `fonts/`, template docs (one short section listing the components and their fields).
+
+## Notes
+- 2026-12-03 21:45: closed. client/components/: text, overhead (nametag+health bar), billboard, popup (ring of 64, not ents: client-only types = build mismatch), facing helper. spin/bob cut. Commit bdb6b22.
