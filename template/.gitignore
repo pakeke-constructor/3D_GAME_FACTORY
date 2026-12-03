@@ -1,0 +1,4 @@
+.workspace/
+.ex6.history/
+.refs/
+__pycache__/
