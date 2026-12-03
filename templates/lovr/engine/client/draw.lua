@@ -23,31 +23,44 @@ local function color(s)
   return c
 end
 
+-- def's shader variables (string keys except RESERVED) -> {[var] = value}; "#hex" = colour, other string = texture.
+local function sendsOf(label, def, shader)
+  local sends = {}
+  for k, v in pairs(def) do
+    if type(k) == "string" and not RESERVED[k] then
+      assert(shader:hasVariable(k), ("%s: shader has no variable '%s'"):format(label, k))
+      sends[k] = type(v) ~= "string" and v or v:sub(1, 1) == "#" and color(v) or client.texture(v)
+    end
+  end
+  return sends
+end
+
 local function resolve(name)
   local r = resolved[name]
   if r then return r end
   local def = materials.get(name)
   local shader = client.shader(def.shader or "default")
-  local sends = {}
-  for k, v in pairs(def) do
-    if not RESERVED[k] then
-      assert(shader:hasVariable(k), ("material '%s': shader has no variable '%s'"):format(name, k))
-      sends[k] = type(v) ~= "string" and v or v:sub(1, 1) == "#" and color(v) or client.texture(v)
-    end
-  end
-  r = { shader = shader, sends = sends, blend = def.blend, cull = def.cull or "none", shadow = def.shadow ~= false }
+  r = { shader = shader, sends = sendsOf("material '" .. name .. "'", def, shader), blend = def.blend,
+    cull = def.cull or "none", shadow = def.shadow ~= false }
   resolved[name] = r
   return r
 end
 
 ---------------------------------------------------------------- scene inputs
 
--- Per-frame scene inputs: every key is sent to every shader that declares a variable with that name.
+-- Per-frame scene inputs: every key is sent to every material and post shader that declares a variable with that name.
+-- The engine also sets time, shadowMap, shadowSampler, lightViewProj (RENDER.md).
 client.scene = {
-  sunDirection = { 0.4, 1, 0.3 },
+  sunDirection = { 0.4, 1, 0.3 }, -- towards the sun
   sunColor = { 1, 1, 1 },
   ambient = { 0.25, 0.25, 0.3 },
 }
+
+local function sendScene(pass, shader)
+  for k, v in pairs(client.scene) do
+    if shader:hasVariable(k) then pass:send(k, v) end
+  end
+end
 
 ---------------------------------------------------------------- record
 
@@ -123,8 +136,8 @@ local function sortInstances(b, cx, cy, cz)
 end
 
 -- Moves every recorded instance into the GPU buffer (transparent ones sorted back-to-front from pass's camera) and
--- empties the buckets for the next frame. Call once per frame, after recording and before any client._flush.
-function client._uploadBuckets(pass)
+-- empties the buckets for the next frame. Once per frame, after recording and before any flush.
+local function upload(pass)
   local total = 0
   for _, b in ipairs(order) do total = total + b.n end
   if total > capacity then
@@ -149,7 +162,7 @@ end
 
 -- Draws the uploaded buckets of a phase, one instanced draw each: "opaque" | "transparent" (blend materials,
 -- back-to-front, no depth write) | "shadow" (opaque buckets with shadow ~= false, all with shaders/depth.glsl).
-function client._flush(pass, phase)
+local function flush(pass, phase)
   local shadow = phase == "shadow"
   pass:push("state")
   if phase == "transparent" then pass:setDepthWrite(false) end
@@ -161,9 +174,7 @@ function client._flush(pass, phase)
       -- directly would keep same-named values and leave the rest undefined, so every bucket starts from zero.
       pass:setShader()
       pass:setShader(shader)
-      for k, v in pairs(client.scene) do
-        if shader:hasVariable(k) then pass:send(k, v) end
-      end
+      sendScene(pass, shader)
       if not shadow then
         for k, v in pairs(mat.sends) do pass:send(k, v) end
       end
@@ -177,22 +188,109 @@ function client._flush(pass, phase)
   pass:pop("state")
 end
 
----------------------------------------------------------------- frame (engine.3 takes this over)
 
--- Minimal camera. Replaced by the render pipeline's camera.
-client.camera = { position = { 0, 4, 8 }, target = { 0, 0, 0 } }
+---------------------------------------------------------------- frame
 
--- The whole frame, in order. The ONE place frame orchestration lives.
-function client.renderFrame(pass)
-  pass:setViewPose(1, M:target(client.camera.position, client.camera.target))
-  for e in g.query("type") do
-    local draw = g.types.get(e.type).draw
-    if draw then draw(e, pass) elseif e.model then client.drawEnt(e) end
-  end
-  client._uploadBuckets(pass)
-  client._clearText()
-  client._flush(pass, "opaque")
-  client._flush(pass, "transparent")
+-- Camera of the next client.renderFrame (fov: vertical, radians). The sandbox repoints it for screenshots.
+client.camera = { position = { 0, 4, 8 }, target = { 0, 0, 0 }, fov = 1, near = 0.1 }
+
+local SHADOW_SIZE, SHADOW_RADIUS = 2048, 20 -- shadow map texels; metres around camera.target that get sun shadows
+local shadowMap = lovr.graphics.newTexture(SHADOW_SIZE, SHADOW_SIZE,
+  { format = "d32f", mipmaps = false, usage = { "render", "sample" } })
+local shadowPass = lovr.graphics.newPass({ depth = shadowMap, samples = 1 })
+local SHADOW_CLEAR = { depth = 1 } -- the light's ortho projection is regular Z (near 0, far 1), the camera's reverse Z
+local R = SHADOW_RADIUS
+local lightView, lightProj = lovr.math.newMat4(), lovr.math.newMat4():orthographic(-R, R, -R, R, 0, 4 * R)
+local sunPos = {}
+client.scene.shadowMap = shadowMap
+client.scene.shadowSampler = lovr.graphics.newSampler({ filter = "linear", wrap = "clamp", compare = "lequal" })
+client.scene.lightViewProj = lovr.math.newMat4()
+
+local function renderShadow(target)
+  local d = client.scene.sunDirection
+  local k = 2 * R / math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3])
+  sunPos[1], sunPos[2], sunPos[3] = target[1] + d[1] * k, target[2] + d[2] * k, target[3] + d[3] * k
+  lightView:lookAt(sunPos, target)
+  client.scene.lightViewProj:set(lightProj):mul(lightView)
+  shadowPass:reset()
+  shadowPass:setClear(SHADOW_CLEAR)
+  shadowPass:setViewPose(1, lightView, true)
+  shadowPass:setProjection(1, lightProj)
+  shadowPass:setDepthTest("lequal")
+  shadowPass:setDepthOffset(1, 2)
+  flush(shadowPass, "shadow")
 end
 
-g.on("draw", client.renderFrame)
+local chain = {} -- post.lua resolved: {shader, sends}
+for i, def in ipairs(require("post")) do
+  local shader = lovr.graphics.newShader("fill", "post/" .. def[1] .. ".glsl")
+  chain[i] = { shader = shader, sends = sendsOf("post '" .. def[1] .. "'", def, shader) }
+end
+
+-- Per output pass, rebuilt when its size changes: colour ping-pong t[1], t[2] + depth, the scene pass, one pass per
+-- post effect but the last (which draws straight into the output), and the frame's submit list.
+local targets = {}
+local function newTarget(out, w, h)
+  local function tex(format)
+    return lovr.graphics.newTexture(w, h, { format = format, mipmaps = false, usage = { "render", "sample" } })
+  end
+  local t = { w = w, h = h, tex("rgba16f"), tex("rgba16f"), depth = tex("d32f") }
+  t.scene = lovr.graphics.newPass({ t[1], depth = t.depth })
+  t.submit = { shadowPass, t.scene }
+  for i = 1, #chain - 1 do
+    t.submit[i + 2] = lovr.graphics.newPass({ t[i % 2 + 1], depth = false, samples = 1 })
+  end
+  t.submit[#t.submit + 1] = out
+  return t
+end
+
+local V, P = lovr.math.newMat4(), lovr.math.newMat4()
+
+-- The whole frame, in this fixed order (RENDER.md), rendered from client.camera into `out` (the window pass, or any
+-- texture pass: reuse it, its targets are cached per pass), then submitted. The ONE place frame orchestration lives.
+function client.renderFrame(out)
+  local w, h = out:getDimensions()
+  local t = targets[out]
+  if not t or t.w ~= w or t.h ~= h then t = newTarget(out, w, h); targets[out] = t end
+  local cam, s = client.camera, t.scene
+  client.scene.time = lovr.timer.getTime()
+  s:reset()
+  s:setClear(lovr.graphics.getBackgroundColor())
+  s:setViewPose(1, V:target(cam.position, cam.target))
+  s:setProjection(1, P:perspective(cam.fov, w / h, cam.near, 0))
+  -- record: type draw hooks (else e.model), then the draw event
+  for e in g.query("type") do
+    local draw = g.types.get(e.type).draw
+    if draw then draw(e, s) elseif e.model then client.drawEnt(e) end
+  end
+  g.call("draw", s)
+  upload(s)
+  -- 1. shadow, 2. opaque, 3. transparent + immediate world-space draws
+  renderShadow(cam.target)
+  flush(s, "opaque")
+  flush(s, "transparent")
+  s:setDepthWrite(false)
+  g.call("drawTransparent", s)
+  -- 4. post chain: each effect reads the previous colour (ColorTexture) + sceneDepth
+  local src = t[1]
+  for i, fx in ipairs(chain) do
+    local p = i < #chain and t.submit[i + 2] or out
+    if p ~= out then p:reset() end
+    p:setShader(fx.shader)
+    sendScene(p, fx.shader)
+    for k, v in pairs(fx.sends) do p:send(k, v) end
+    if fx.shader:hasVariable("sceneDepth") then p:send("sceneDepth", t.depth) end
+    p:fill(src)
+    p:setShader()
+    src = t[i % 2 + 1]
+  end
+  if #chain == 0 then out:fill(src) end
+  -- 5. HUD: pixels, y down, no depth
+  out:setViewPose(1, V:identity())
+  out:setProjection(1, P:orthographic(0, w, 0, h, -1, 1))
+  out:setDepthTest()
+  g.call("drawHud", out)
+  lovr.graphics.submit(t.submit)
+  client._clearText()
+  return true
+end

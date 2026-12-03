@@ -49,9 +49,6 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
 - Scene inputs: every key of `client.scene` (sunDirection, sunColor, ambient, ...) is sent to every shader that
   declares a uniform of that name. Opt in by declaring it.
 
-## Frame (engine/client/draw.lua: client.renderFrame)
-`client.camera` (position, target) -> type draw hooks record -> `client._uploadBuckets(pass)` (one buffer write per
-frame; empties buckets) -> `client._flush(pass, "opaque")` -> `client._flush(pass, "transparent")`.
-`client._flush(otherPass, "shadow")` draws the same uploaded buckets with the depth shader. `pass:getStats().draws` ==
-bucket count.
+## Frame
+Order, shadows, post, HUD: RENDER.md. `pass:getStats().draws` == bucket count.
 Animated/skinned models can't share a pose across instances: not supported yet.
