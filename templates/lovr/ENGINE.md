@@ -23,7 +23,10 @@ Calling `client.*` on the server errors (it's nil there), and vice versa.
 - POD tables: numbers, strings, bools, flat tables of those. Refs to other ents are ids (`e.target = 1004`), use `g.get(id)`.
 - Ids: server ents count up from 1000. Client-only ents (fx, popups) are negative.
 - `server.spawn(type, fields) -> id`, `server.kill(id)`: kill is idempotent and deferred to the end of the tick.
-- Components are plain fields (`e.model = "rock"`). `for e in g.query("model") do ... end` iterates ents with that field.
+- Components are plain fields (`e.model = "rock"`). `for e in g.query("model") do ... end` iterates live ents with that
+  field. Cached until the next flush: it skips ents killed or stripped of the field since, but ents spawned mid-tick
+  may only show up next tick. Spawning while iterating is safe.
+- `init` hook/event runs on the spawning side only; replicas never run it.
 - Transform: `x, y, z` (meters, Y up, -Z forward), optional `yaw, pitch, roll` (radians), `scale`.
 
 ```lua
@@ -46,3 +49,27 @@ g.defineType("rock", {
 One process = one game. `client.restart(args)` rebuilds every Lua state (server too); args arrive as `client.args`
 and in the `load` event. Module-level state is therefore safe: it can never leak into the next game.
 Command line: `lovr . --key=value --flag` gives `client.args = {key = "value", flag = true}`.
+
+## Localization
+gettext-style, the English text is the key. Every player-visible string goes through `loc` (details: engine/shared/loc.lua).
+- `local TITLE = loc("Start game")` / `loc.interp("%{n} coins")` / `loc.keyword("pulse", "what it means")` at MODULE TOP
+  LEVEL only, in content/, shared/ or client/. Registering later errors. Use `{context = ...}` for ambiguous text.
+- The server never translates: replicate English source text + vars, clients show it with `loc.tr(text, vars)`.
+- Language: `loc.setLocale("fr")` + `client.restart()`. `lovr . --locale=fr` to test. `loc.locale` = current code.
+- Translate: `lovr . --loc-dump`, then `python tools/localization/localize.py [locale ...]` (env OPENAI_API_KEY,
+  LOC_MODEL, optional OPENAI_BASE_URL). Per-game translator prompt: localization/prompt.md. Glossary: shared/keywords.lua.
+
+## Text
+All text goes through `client.drawText(pass, str, x, y, z, opts)` (3D and 2D HUD). Rich tags (`{c r=1}red{/c}`,
+`{wavy}`, `{coin}` icons), fonts from `fonts/`, custom effects: TEXT.md.
+
+## Drawing
+Immediate mode, auto-instanced: set `e.model = "rock"` (and optionally `e.material`, `e.tint`) and it draws; or call
+`client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)` from a type's `draw` hook every frame. One draw call
+per (model, material), however many ents. Assets by basename: models/, textures/, shaders/. Materials: materials.lua.
+Details and shader rules: DRAW.md.
+
+## Multiplayer
+Server-authoritative and automatic: every server ent field replicates to clients (field diffs, self-healing resync).
+Clients send intent with `client.sendInput(data)` (server event `input(peerId, data)`); `e.owner = peerId` lets that
+client move the ent itself. `lovr . --host=7777` / `lovr . --join=ip:7777`. Details and rules: NET.md.

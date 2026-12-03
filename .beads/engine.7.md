@@ -1,5 +1,5 @@
 # events: g.defineEvent / g.call / g.on, game flow as an event tree
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 20:45
 
@@ -22,3 +22,7 @@ Source: `C:/_PROGRAMMING/_skullx11/src/g.lua:2391-2468`, defs in `src/ev_q_defs.
 - Cheap debug aid, worth considering: `g.call` keeps a depth counter, and a trace flag prints the indented call tree for one frame. That lets agents see the actual tree.
 
 Files: new `events.lua` and the event part of `g`, in the template (engine.1 decides the layout).
+
+## Notes
+- 2026-12-03: g.defineEvent/g.on/g.call + g.trace in engine/shared/g.lua; events.lua is the tree (engine events on top). g.forward hook reserved for engine.4 forwardToClient.
+- 2026-12-03: Review: g.trace depth is not reset if a handler errors (trace only, errors are fatal anyway). Server-thread errors reach errhand but lovr exits 0 with window=nil, so the sandbox runner (engine.12) must detect failure from the log, not the exit code.

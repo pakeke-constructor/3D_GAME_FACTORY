@@ -1,0 +1,3 @@
+-- Game-wide terms that must translate the same way everywhere (see loc.keyword in engine/shared/loc.lua).
+-- Declare a term here when several strings use it, e.g.:
+-- loc.keyword("pulse", "An action that triggers a reactor module once")

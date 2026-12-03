@@ -1,5 +1,5 @@
 # ents: POD entity store, ids, query, lifecycle, server/client/g namespaces
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 19:56
 
@@ -51,3 +51,7 @@ server.kill(id) / client.kill(id)  -- idempotent, deferred
 g.query(field)                     -- per-frame cached scan
 g.defineType(type, {update=fn, draw=fn(e, pass), ...})
 ```
+
+## Notes
+- 2026-12-03: Spine landed: engine/shared/g.lua (registry, ents, query, defineType), engine/server/boot.lua (server.spawn/kill, fixed tick loop in its own thread), engine/client/boot.lua (client.spawn/kill), components.lua, ENGINE.md. Type defaults = POD values in def, copied on spawn; hooks stay on the def.
+- 2026-12-03: Review: tested defaults not aliased, idempotent/deferred kill, spawn during query, field-nil skip, missing content/shared/server folders (empty dirs are not in git; requireFolder copes). Fixed: g._add with an existing id (net resync) now replaces the old copy instead of duplicating it in the list; g.call only dispatches type hooks when arg1 is a registered ent (a POD table with a `type` field used to error).

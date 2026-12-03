@@ -1,5 +1,5 @@
 # richtext: inline-tag text effects ({wavy}, {c}, icons) for LOVR
-status: open
+status: closed
 priority: 2
 created: 2026-12-03 20:24
 
@@ -34,3 +34,11 @@ Localization: engine.11. Translated strings keep their tags (the translation too
 Verify: screenshot of a test string using every effect and an image, plus a wrapped multi-line case with centered align.
 
 Files: `client/richtext.lua` (parse + draw), `client/richtext_effects.lua` (default effects, registered with `client.defineTextEffect(name, fn)`), a short section in template docs listing tags.
+
+## Notes
+- 2026-12-03: Done. `client.drawText(pass, str, x, y, z, opts)` in engine/client/text.lua (fonts, parse, draw), default effects in engine/client/text_effects.lua, docs in TEXT.md (+ ENGINE.md "Text" section), fonts/ folder.
+  - Verified in LOVR source: getVertices emits 4 verts/glyph, none for ' \t\n\r', so glyph -> char mapping skips those. Font shader is DefaultShader 'font' and takes per-vertex VertexColor (linear).
+  - Rich path: memoized parse (cap 1024, cleared when full) -> getVertices (material fetched every call) -> pure effects -> vertices appended to a per-frame Buffer (cursor reset on `update`; it grows by replacing the buffer) -> one pass:mesh per text. Icons: "M" placeholders (ceil(scale) of them) hidden, plus one textured plane per icon.
+  - Matches Pass:text for all valigns, wrap, rotation and y-down ortho HUD cameras (same flip check). Verified by screenshots.
+  - Effects: c/color, w/wavy, bob, shake, rainbow, blink, softblink, swipe. Outline is not done; it needs a custom font shader. Add it when a game asks for it.
+  - Open: effects use lovr.timer.getTime(); the sandbox's fixed dt (engine.12) may want a client clock. A missing glyph (e.g. CJK in the default font) shows nothing. Perf: getVertices allocates one table per vertex each call; cache it by (font, plain, wrap, align) if text-heavy scenes show GC spikes.

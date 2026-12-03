@@ -1,5 +1,5 @@
 # models: name-referenced lazy models, immediate-mode draw
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 19:56
 
@@ -23,3 +23,6 @@ AutoAtlas (skullx11 lib/AutoAtlas, 360 lines): not imported, decided 2026-12-03.
 - Only port `binpack.lua` (pure Lua) if mixed sizes become a real need.
 
 Particles: LOVR has no ParticleSystem. Do SoA POD particles with fixed columns, swap-remove, a per-type cap, and one instanced draw. Skip skullx11's pods custom-field machinery (PodSys.lua:5-110).
+
+## Notes
+- 2026-12-03: Done. engine/client/assets.lua: models/ textures/ indexed by basename at startup (dup error), lazy client.model/texture/shader, client.isModel, client.modelBounds. client.drawModel(name, x,y,z, scale, angle,ax,ay,az, opts) + client.drawEnt(e); ents with e.model and no draw hook draw automatically. Test asset models/cube.obj, textures/checker.png. Left open: stateless skeletal animation (can't batch; Model:animate is per-model state), server-side AABB sidecar, particles/sprites.

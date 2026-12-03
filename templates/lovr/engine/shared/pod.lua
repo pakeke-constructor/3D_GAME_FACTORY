@@ -16,7 +16,8 @@ local function enc(v, out)
     end
     out[#out + 1] = "}"
   elseif t == "string" then out[#out + 1] = string.format("%q", v)
-  elseif t == "number" then out[#out + 1] = string.format("%.17g", v)
+  elseif t == "number" then
+    out[#out + 1] = v ~= v and "0/0" or v == 1/0 and "1/0" or v == -1/0 and "-1/0" or string.format("%.17g", v)
   elseif t == "boolean" or t == "nil" then out[#out + 1] = tostring(v)
   else error("not POD: " .. t) end
 end

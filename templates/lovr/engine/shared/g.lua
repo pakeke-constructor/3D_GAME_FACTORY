@@ -67,6 +67,7 @@ function g._add(id, typeName, fields)
   end
   for k, v in pairs(fields or {}) do e[k] = v end
   e.id, e.type = id, typeName
+  if g.ents[id] then g.ents[id].dead, dirty = true, true end -- re-add (net resync) replaces the old copy
   g.ents[id] = e
   list[#list + 1] = e
   return e
@@ -151,7 +152,7 @@ function g.call(name, arg1, ...)
   if def.forwardToClient and g.forward then g.forward(def, arg1, ...) end
   depth = depth + 1
   for i = 1, #hs do hs[i](arg1, ...) end
-  if type(arg1) == "table" and arg1.type then
+  if type(arg1) == "table" and arg1.id and g.ents[arg1.id] == arg1 then
     local hook = types.get(arg1.type)[name]
     if hook then hook(arg1, ...) end
   end

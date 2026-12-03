@@ -59,13 +59,25 @@ function lovr.quit()
   stopServer()
 end
 
+require("engine.shared.loc")
 require("events")
 -- engine client modules (one per domain, each attaches to `client`/`g`):
+require("engine.client.text")
+require("engine.client.assets")
+require("engine.client.draw")
+require("materials")
 
-lovr.thread.getChannel("server.quit"):clear()
-server = lovr.thread.newThread("engine/server/boot.lua")
-server:start(client.args)
+require("engine.client.net")
+if not client.args.join then -- joining a remote server: no local one
+  lovr.thread.getChannel("server.quit"):clear()
+  require("engine.shared.net").resetLocal()
+  server = lovr.thread.newThread("engine/server/boot.lua")
+  server:start(client.args)
+end
+client.connect(client.args)
 
 g.requireFolder("content")
 g.requireFolder("shared")
 g.requireFolder("client")
+loc.lock() -- strings registered after this error, so the dump is complete
+if client.args["loc-dump"] then loc.writeDump(); os.exit(0) end

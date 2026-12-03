@@ -1,5 +1,5 @@
 # materials: name -> {shader, render-state keys, shader inputs}
-status: open
+status: closed
 priority: 1
 created: 2026-12-03 20:05
 
@@ -23,3 +23,6 @@ g.defineMaterial("crate", {shader = "toon", tex = "crate_wood"})  -- string -> t
 - With no `ent.material`, the model's own glTF colours and textures are used with the default shader. Modelling agents can bake looks in.
 
 Verify before building: whether `Pass:send` values persist across draws in LOVR 0.19. If ent A sends `tint` and B doesn't, B might inherit A's tint. The stateless fix is to send every variable the shader declares on every draw: the ent field, else the material value, else zero. Read `LOVR_SOURCE` (`git show v0.19.1:src/modules/graphics/graphics.c`, around lovrPassSend line 7323).
+
+## Notes
+- 2026-12-03: Done. client.defineMaterial in root materials.lua (client only; server never needs materials, so not g.*). Verified in LOVR source: uniforms persist across draws and shader switches (lovrPassSetShader copies same-name uniforms). Fix: per bucket pass:setShader() then setShader(s) zeroes all uniforms/bindings, so unset vars are 0 (verified: material without `bands` renders the zero-path). Colours are "#rrggbb[aa]" strings (numbers are ambiguous with hex), converted gammaToLinear. Typos error on first use via hasVariable. Files: engine/client/draw.lua, materials.lua, DRAW.md.

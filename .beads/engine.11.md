@@ -1,5 +1,5 @@
 # loc: gettext-style localization + LLM translation tool (port from Duck Duck Nuke)
-status: open
+status: closed
 priority: 2
 created: 2026-12-03 20:25
 
@@ -42,3 +42,15 @@ Out of scope: Steam store-page translation (`tools/localization/storepage/`); po
 Verify: a test module with `loc`, `interp` (with format spec + escape), context-disambiguated duplicates and a keyword; dump produces the expected json; a hand-written `fr.json` loads and is shown; missing key warns once; registering after load errors; `ja` locale renders with the CJK font (screenshot via engine.3 harness).
 
 Files: `loc.lua` (shared, global-ish like `g`), `keywords.lua`, `localization/{strings.json,prompt.md}`, `tools/localization/{localization_api.py,localize.py}`, a short "Localization" section in template docs (rules + 5-line example).
+
+## Notes
+- 2026-12-03: Done. Files: engine/shared/loc.lua (global `loc`), engine/shared/json.lua (LOVR has no JSON lib), shared/keywords.lua, localization/prompt.md, tools/localization/{localization_api.py,localize.py}; require + lock lines in engine/{client,server}/boot.lua; "Localization" section in ENGINE.md.
+  - LLM provider: any OpenAI-compatible endpoint. `OpenAI()` reads OPENAI_API_KEY + optional OPENAI_BASE_URL; model from LOC_MODEL.
+  - Lookup API for replicated text: `loc.tr(text, vars?, meta?)` (never registers, warns once if missing).
+  - Load-time rule enforced by `loc.lock()`: client locks after requiring client/, server locks after shared/ (before server/). So server/ can't register strings at all (the server never translates, its locale is always "en").
+  - Dump: `lovr . --loc-dump` runs in the client state (content+shared+client already required at boot), writes localization/strings.json, `os.exit(0)`. Needs a window (graphics init); fine on desktop. strings.json shape simplified to `{key: {text, context}}`.
+  - Locale: `--locale=xx` arg, else saved file `locale` in save dir (`loc.setLocale`), else "en". Loaded eagerly at require (boot requires loc before any content), so no lazy load needed.
+  - Dropped `_fallback_locale`: LOVR has no OS-locale source, so the locale is always a shipped code. Re-add with Steam language.
+  - Fonts: `loc.locale` is exposed for the per-locale font lookup (fonts/<locale>/), owned by engine.9/engine.10.
+  - Verified: dump json, context duplicates, interp format spec + `%%{` escape + kept missing placeholder, keyword merge, hand-written fr.json, missing-key warning once, late registration errors (points at the caller), server/ registration errors, tag protection in the Python validator. Not verified: CJK screenshot (needs the font lookup + screenshot harness), live LLM run (no key set here).
+

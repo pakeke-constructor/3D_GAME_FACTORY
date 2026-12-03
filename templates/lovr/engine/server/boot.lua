@@ -26,12 +26,16 @@ end
 -- Idempotent, deferred: the ent leaves g.ents at the end of the tick.
 function server.kill(id) return g._kill(id) end
 
+require("engine.shared.loc")
 require("events")
+local net = require("engine.server.net")
 g.requireFolder("content")
 g.requireFolder("shared")
+loc.lock() -- server/ can't register strings: the server never translates
 g.requireFolder("server")
 
 g.call("load", args)
+net.start(args)
 
 local quit = lovr.thread.getChannel("server.quit")
 local last, debt = lovr.timer.getTime(), 0
@@ -41,12 +45,14 @@ while not quit:peek() do
   local n = 0
   while debt >= server.DT and n < server.MAX_TICKS do
     server.time = server.time + server.DT
+    net.poll()
     g.call("tick", server.DT)
     for e in g.query("type") do
       local update = g.types.get(e.type).update
       if update then update(e, server.DT) end
     end
     g.flush()
+    net.send()
     debt, n = debt - server.DT, n + 1
   end
   if n == server.MAX_TICKS then debt = 0 end -- too slow: drop time instead of spiralling

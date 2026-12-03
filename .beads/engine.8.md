@@ -1,5 +1,5 @@
 # batching: single-draw-call instancing baked into the draw API
-status: open
+status: closed
 priority: 1
 deps: engine.2.1
 created: 2026-12-03 20:45
@@ -27,3 +27,6 @@ Shape:
 - Sprites and particles: LOVR array texture with a layer index per instance (see engine.2 AutoAtlas note) uses the same bucket mechanism.
 
 Verify with engine.6: the draw count should equal the number of buckets, not the number of ents.
+
+## Notes
+- 2026-12-03: Done. Buckets per (material, model), cleared every frame; one per-flush Buffer (flat vec4 array; struct-format setData rejects flat tables) + InstanceBase uniform; shaders/lib/instance.glsl gives instance.tint/params + instancePosition(). Transparent: instances sorted back-to-front within bucket, buckets by farthest instance. Shadow phase = same buckets with shaders/depth.glsl. Verified: 211 ents in 5 buckets -> pass:getStats().draws == 5. client.renderFrame is the single frame-orchestration function for engine.3 to take over.

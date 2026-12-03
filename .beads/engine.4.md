@@ -1,5 +1,5 @@
 # net: server-authoritative POD field-diff sync over ENet
-status: open
+status: closed
 priority: 2
 deps: engine.1
 created: 2026-12-03 19:56
@@ -28,3 +28,9 @@ Steal from skullx11 (src/mm/mm.lua, replication.lua):
 Ownership: if client authority is needed, make it one rule, an `owner = peerId` field. The owner sends field deltas for that id and the server relays them. The server mints the id, so there's no negative-id remapping. Skip the claimBody/spawnOwned/netOwned/predicted-kill machinery, which is most of the 770 lines.
 
 Entity refs are ids, so there's no metatable ref encoding and no stub tables.
+
+## Notes
+- 2026-12-03: done. Files: engine/shared/net.lua (codec via LuaJIT string.buffer encode/decode + schema validation, Channel host with lua-enet API, content hash), engine/shared/net_packets.lua (packet SSOT, 10 packets), engine/server/net.lua (per-tick shallow diff, ent/sync/set/despawn, forwarded events sent after spawns and before despawns), engine/client/net.lua (replicas, interpolation, owner transform send, connect/disconnect), NET.md. Boots: server polls before tick and sends after flush; client skips local server on `--join`.
+  - Simplifications vs plan: no needSpawn (the 1s `sync` packet carries the type, so it creates missing replicas); no ping/pong (ENet has RTT; channel transport is lossless); no sendOnChange; ownership = fixed rule: owner client controls only x/y/z/yaw/pitch/roll (no per-type list, since non-function def values become ent fields).
+  - Verified (window-less, /tmp copy): singleplayer replicas + field diffs + field removal + kill propagation + forwarded event; 2-process `--host`/`--join` over ENet (both see ents, owned players move, input arrives, event forwarded, peerLeft on quit); build-mismatch reject.
+  - Open: server can't move an owned ent (owner overrides x/y/z; teleport needs a forwarded event the owner applies). Dedicated headless server mode (no local client/window) not built. devLua/devResult packets left to engine.12. Replica interpolation has no extrapolation (holds last sample).
