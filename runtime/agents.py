@@ -10,10 +10,16 @@ todo
 
 
 
-REF_AGENT = ex6.Message(role="system", content="""
-todo
 
-ref agents specialize in analyzing reference-frames from other games
+
+REF_PREPROCESS_SUBAGENT = ex6.Message(role="system", content="""
+subagent for REF_AGENT that specializes in cutting videos
+""")
+
+
+REF_AGENT = ex6.Message(role="system", content="""
+todo.
+ref agents specialize in analyzing reference-frames from other games (youtube videos, or images.)
 (animations, effects, visuals,)
 any replicating them in our game.
 """)
