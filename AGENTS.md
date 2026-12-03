@@ -28,7 +28,7 @@ Reuses a tonne of abstractions from other projects.
 ### Architecture:
 ```
 runtime/**: The agent runtime in python. This is what runs on the VPS.
-template/**: The opinionated template project in lua. shared tools.
+templates/**: opinionated template projects. shared tools.
 projects/<project_id>/**: projects. Each one gets a git-repo.
 
 manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS fleet.
