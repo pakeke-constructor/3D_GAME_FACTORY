@@ -189,10 +189,10 @@ function client.renderFrame(pass)
     local draw = g.types.get(e.type).draw
     if draw then draw(e, pass) elseif e.model then client.drawEnt(e) end
   end
+  g.call("draw", pass)
   client._uploadBuckets(pass)
-  client._clearText()
   client._flush(pass, "opaque")
+  g.call("drawTransparent", pass)
   client._flush(pass, "transparent")
+  client._clearText()
 end
-
-g.on("draw", client.renderFrame)
