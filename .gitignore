@@ -41,3 +41,4 @@ Thumbs.db
 
 # Projects: each is its own git repo
 projects/
+.ex6-pinned/

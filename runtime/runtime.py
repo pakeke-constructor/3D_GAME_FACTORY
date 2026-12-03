@@ -1,19 +1,32 @@
 """
 VPS task loop. Round-robins over `projects/*/`, doing one ready bead per project per pass:
 1 bead = 1 agent = 1 branch, fast-forwarded into master. Master is the SSOT; anything uncommitted is discarded on reset.
-Usage: EX6_DIR=<path to ex6 repo> python runtime/runtime.py [new <project_id>]
+Usage: python runtime/runtime.py [new <project_id>]. Uses the ex6 pinned in ex6-revision.txt; set EX6_DIR to use a local checkout.
 """
 import os, sys, time, glob, shutil, subprocess, traceback
 from collections import Counter
 
-sys.path.insert(0, os.environ["EX6_DIR"])
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECTS = os.path.join(ROOT, "projects")
+
+
+def pinned_ex6():
+    url, rev = open(os.path.join(ROOT, "ex6-revision.txt")).read().split()
+    path = os.path.join(ROOT, ".ex6-pinned", rev)
+    if not os.path.isdir(path):
+        shutil.rmtree(path + ".tmp", ignore_errors=True) # left over from an interrupted clone
+        subprocess.run(["git", "clone", "-q", url, path + ".tmp"], check=True)
+        subprocess.run(["git", "checkout", "-q", "--detach", rev], cwd=path + ".tmp", check=True)
+        os.replace(path + ".tmp", path)
+    return path
+
+
+sys.path.insert(0, os.environ.get("EX6_DIR") or pinned_ex6())
 import ex6
-from _ex6 import provider_openai, beads
+from _ex6 import beads
 from _ex6.agents_long_horizon import run
 import agents
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROJECTS = os.path.join(ROOT, "projects")
 MAX_ATTEMPTS = 3 # per bead, per process. Stops a bead that never closes from burning tokens forever.
 SIMPLIFY_LINES = 300
 
@@ -73,7 +86,9 @@ def step(app, proj, attempts):
 def loop():
     app = ex6.App()
     app.long_horizon = True
-    app.register_module(provider_openai)
+    os.makedirs(PROJECTS, exist_ok=True)
+    os.chdir(PROJECTS) # _load_plugins also loads cwd/_ex6; this repo's _ex6/ is for the TUI, so skip it
+    ex6._load_plugins(app)
     attempts = Counter() # (proj, key) -> tries; in-memory on purpose: a restart retries everything.
     while True:
         worked = False

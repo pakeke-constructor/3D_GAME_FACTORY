@@ -1,9 +1,9 @@
 Diagnostic Dumper
-Generated: 2026-12-03T18:56:09+13:00
+Generated: 2026-12-03T19:00:08+13:00
 Workspace: c:\_PROGRAMMING\LOVR\_SLOP_MACHINE
 Errors: 3 | Warnings: 0 | Information: 0 | Hints: 0
 
 runtime/runtime.py
-  48:43 [ERROR] Pylance (reportAttributeAccessIssue): "SIMPLIFY_PROMPT" is not a known attribute of module "agents"
-  51:30 [ERROR] Pylance (reportAttributeAccessIssue): "task_prompt" is not a known attribute of module "agents"
-  65:26 [ERROR] Pylance (reportAttributeAccessIssue): "main_agent" is not a known attribute of module "agents"
+  61:43 [ERROR] Pylance (reportAttributeAccessIssue): "SIMPLIFY_PROMPT" is not a known attribute of module "agents"
+  64:30 [ERROR] Pylance (reportAttributeAccessIssue): "task_prompt" is not a known attribute of module "agents"
+  78:26 [ERROR] Pylance (reportAttributeAccessIssue): "main_agent" is not a known attribute of module "agents"
