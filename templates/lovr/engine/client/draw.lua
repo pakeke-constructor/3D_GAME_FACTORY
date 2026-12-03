@@ -64,7 +64,7 @@ end
 
 ---------------------------------------------------------------- record
 
-local STRIDE = 24 -- floats per instance = struct Instance in shaders/lib/instance.glsl (mat4 transform, tint, params)
+local STRIDE = 24 -- floats per instance = struct Instance in assets/shaders/lib/instance.glsl (mat4 transform, tint, params)
 local WHITE, ZERO = { 1, 1, 1, 1 }, { 0, 0, 0, 0 }
 local buckets, order = {}, {} -- buckets[material][modelName] = bucket; order = every bucket, first-use order
 local M = lovr.math.newMat4()
@@ -161,7 +161,7 @@ local function upload(pass)
 end
 
 -- Draws the uploaded buckets of a phase, one instanced draw each: "opaque" | "transparent" (blend materials,
--- back-to-front, no depth write) | "shadow" (opaque buckets with shadow ~= false, all with shaders/depth.glsl).
+-- back-to-front, no depth write) | "shadow" (opaque buckets with shadow ~= false, all with shader "depth").
 local function flush(pass, phase)
   local shadow = phase == "shadow"
   pass:push("state")
@@ -223,7 +223,7 @@ end
 
 local chain = {} -- post.lua resolved: {shader, sends}
 for i, def in ipairs(require("post")) do
-  local shader = lovr.graphics.newShader("fill", "post/" .. def[1] .. ".glsl")
+  local shader = client.postShader(def[1])
   chain[i] = { shader = shader, sends = sendsOf("post '" .. def[1] .. "'", def, shader) }
 end
 

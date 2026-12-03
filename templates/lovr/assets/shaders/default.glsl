@@ -1,7 +1,7 @@
 // Fallback material (ents without `material`): the model's own colours/textures, tinted, sun with shadows + ambient.
 // Scene inputs (sunDirection, ...) come from client.scene: declare a uniform with the same name to receive it.
-#include "shaders/lib/instance.glsl"
-#include "shaders/lib/shadow.glsl"
+#include "assets/shaders/lib/instance.glsl"
+#include "assets/shaders/lib/shadow.glsl"
 
 uniform vec3 sunDirection; // towards the sun
 uniform vec3 sunColor;

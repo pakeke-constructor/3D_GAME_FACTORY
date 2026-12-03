@@ -13,3 +13,4 @@ function lovr.wheelmoved(...) g.call("wheelmoved", ...) end
 function lovr.textinput(...) g.call("textinput", ...) end
 function lovr.resize(...) g.call("resize", ...) end
 if client.args.bench then require("engine.client.bench") end
+if client.args.sandbox or client.args.live then require("sandbox") end

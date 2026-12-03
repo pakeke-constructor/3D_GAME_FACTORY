@@ -1,11 +1,11 @@
 # Rendering: frame order, shaders, post, HUD
 The engine fixes the frame order and file layout, never the look. Every visual choice lives in game-owned files you
-rewrite freely: `shaders/`, `post/`, `post.lua`, `materials.lua`, `client.scene`. Pipeline code: engine/client/draw.lua.
+rewrite freely: `assets/shaders/`, `assets/post/`, `post.lua`, `materials.lua`, `client.scene`. Pipeline code: engine/client/draw.lua.
 
 ## Frame (client.renderFrame, fixed order; plug in, don't reorder)
 0. Record: type `draw(e, pass)` hooks (else `e.model` draws itself), then the `draw` event. Only `client.drawModel` /
    `client.drawEnt` here (DRAW.md); they queue instanced draws.
-1. Shadow: casters (`shadow ~= false`) into the sun's shadow map with `shaders/depth.glsl`.
+1. Shadow: casters (`shadow ~= false`) into the sun's shadow map with `assets/shaders/depth.glsl`.
 2. Opaque: one instanced draw per (material, model).
 3. Transparent: `blend` materials back to front, then the `drawTransparent(pass)` event: immediate world-space draws
    (`client.drawText`, bars), depth test on, depth write off.
@@ -19,13 +19,13 @@ rewrite freely: `shaders/`, `post/`, `post.lua`, `materials.lua`, `client.scene`
 Every key is sent to every material and post shader that declares a uniform of that name: declare it to opt in.
 Game-set: `sunDirection` (towards the sun), `sunColor`, `ambient`; add your own (fog, palette, ...).
 Engine-set every frame: `time`, and the sun shadow: `shadowMap`, `shadowSampler`, `lightViewProj`. Use them via
-`#include "shaders/lib/shadow.glsl"`: `sunShadow(PositionWorld)` = 1 lit, 0 shadowed. The map covers 20 m around
+`#include "assets/shaders/lib/shadow.glsl"`: `sunShadow(PositionWorld)` = 1 lit, 0 shadowed. The map covers 20 m around
 `camera.target`.
 
 ## Shaders
-- Material shaders: `shaders/<name>.glsl` (+ optional `.vert.glsl`); rules in DRAW.md. Snippets: `shaders/lib/`,
-  `#include "shaders/lib/x.glsl"` (path from the project root).
-- Post effects: `post/<name>.glsl`, fragment `vec4 lovrmain()` on a fullscreen triangle. Input colour (scene, or the
+- Material shaders: `assets/shaders/<name>.glsl` (+ optional `.vert.glsl`); rules in DRAW.md. Snippets:
+  `assets/shaders/lib/`, `#include "assets/shaders/lib/x.glsl"` (path from the project root).
+- Post effects: `assets/post/<name>.glsl`, fragment `vec4 lovrmain()` on a fullscreen triangle. Input colour (scene, or the
   previous effect) = `getPixel(ColorTexture, UV)`, HDR linear (rgba16f). Optional `uniform texture2D sceneDepth;`
   (reverse Z: 1 near, 0 = sky). `Resolution` is built in. Params come from the `post.lua` entry, sent like material
   values: `{ "vignette", mask = "vignette", color = "#ffffff", strength = 0.4 }`.

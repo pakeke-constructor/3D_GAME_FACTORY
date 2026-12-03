@@ -1,5 +1,5 @@
--- billboard: camera-facing textured quad (models/billboard.obj, shaders/billboard.glsl: unlit texture * e.tint).
--- e.billboard = texture name (textures/), e.scale = size in meters, e.billboardAxis = "y" stays upright (trees, sprites).
+-- billboard: camera-facing textured quad (assets/models/billboard.obj, assets/shaders/billboard.glsl: unlit texture * e.tint).
+-- e.billboard = texture name (assets/textures/), e.scale = size in meters, e.billboardAxis = "y" stays upright (trees, sprites).
 -- Alpha-blended, no shadow. One instanced draw per texture, however many billboards.
 local mats = setmetatable({}, { __index = function(t, tex)
   t[tex] = "billboard:" .. tex

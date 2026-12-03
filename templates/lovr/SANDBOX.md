@@ -23,7 +23,7 @@ screenshot_fit(".workspace/cubes1.png", { g.get(1000), g.get(id), { 0, 2, 0 } })
 ```
 
 Helpers:
-- `wait(s)`, `frame()`, `wait_until(fn, timeout = 10) -> bool`, `set_timeout(s)`.
+- `wait(s)`, `frame()`, `wait_until(fn, timeout = 10) -> bool`, `set_timeout(s)`. Frames are a fixed 1/60 s (capped at 60 fps).
 - `log(...)`: lines start `[f123 4.56s 12:00:00.000]` = frame, game time, wall clock (lines up across processes).
 - `check(cond, msg) -> cond`: soft fail. `assert`/`error`: hard fail. Failures after the first say "(after failure)".
   Engine errors (client or server thread) fail the run too.

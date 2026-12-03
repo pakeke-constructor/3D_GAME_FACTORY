@@ -69,4 +69,3 @@ if not client.args.join then -- joining a remote server: no local one
   server = lovr.thread.newThread("engine/server/boot.lua")
   server:start(client.args, quit)
 end
-if client.args.sandbox or client.args.live then require("sandbox") end

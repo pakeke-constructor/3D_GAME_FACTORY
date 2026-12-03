@@ -1,5 +1,6 @@
 -- Name-referenced, lazy, idempotent assets. Name = file basename, unique per folder tree (duplicates error at startup).
--- models/ (.glb .gltf .obj), textures/ (any image), shaders/<name>.glsl (+ optional <name>.vert.glsl).
+-- assets/models/ (.glb .gltf .obj), assets/textures/ (any image), assets/shaders/<name>.glsl (+ optional
+-- <name>.vert.glsl), assets/post/<name>.glsl. Folders are walked recursively at startup.
 
 local function index(dir, exts, out)
   out = out or {}
@@ -15,8 +16,10 @@ local function index(dir, exts, out)
   return out
 end
 
-local modelPaths = index("models", { glb = true, gltf = true, obj = true })
-local texturePaths = index("textures")
+local modelPaths = index("assets/models", { glb = true, gltf = true, obj = true })
+local texturePaths = index("assets/textures")
+local shaderPaths = index("assets/shaders", { glsl = true }) -- "<name>.vert" keys are vertex stages
+local postPaths = index("assets/post", { glsl = true })
 
 -- Memoizes load(name). Errors from load blame the caller of the returned function.
 local function cache(load)
@@ -41,11 +44,15 @@ client.texture = cache(function(name)
   return lovr.graphics.newTexture(texturePaths[name] or error("Unknown texture: " .. tostring(name), 3))
 end)
 
--- Shader by name: fragment shaders/<name>.glsl, vertex shaders/<name>.vert.glsl or shaders/default.vert.glsl.
+-- Material shader by name: fragment <name>.glsl, vertex <name>.vert.glsl or default.vert.glsl.
 client.shader = cache(function(name)
-  local frag, vert = "shaders/" .. name .. ".glsl", "shaders/" .. name .. ".vert.glsl"
-  if not lovr.filesystem.isFile(frag) then error("Unknown shader: " .. name .. " (no " .. frag .. ")", 3) end
-  local s = lovr.graphics.newShader(lovr.filesystem.isFile(vert) and vert or "shaders/default.vert.glsl", frag)
-  assert(s:hasVariable("Instances"), "shader '" .. name .. "': missing #include \"shaders/lib/instance.glsl\"")
+  local frag = shaderPaths[name] or error("Unknown shader: " .. tostring(name), 3)
+  local s = lovr.graphics.newShader(shaderPaths[name .. ".vert"] or shaderPaths["default.vert"], frag)
+  assert(s:hasVariable("Instances"), "shader '" .. name .. "': missing #include \"assets/shaders/lib/instance.glsl\"")
   return s
+end)
+
+-- Post effect shader by name (fullscreen fill + assets/post/<name>.glsl).
+client.postShader = cache(function(name)
+  return lovr.graphics.newShader("fill", postPaths[name] or error("Unknown post effect: " .. tostring(name), 3))
 end)

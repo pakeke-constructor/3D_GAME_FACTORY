@@ -10,6 +10,7 @@ components.lua      every ent field, documented (LuaLS only)
 content/            one file per ent type: g.defineType(...), + keywords.lua (loc glossary). Loaded on BOTH sides
 systems/<side>/     shared/ server/ client/: systems listen to events (g.on) and give components (ent fields)
                     behaviour. The folder is the side: systems/server/ never loads on the client and vice versa
+assets/             models/ textures/ shaders/ post/ fonts/, referenced by file basename (DRAW.md). Client only
 engine/             template-owned. Read the docs, not the code
 ```
 content/cube.lua and systems/server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
@@ -66,12 +67,12 @@ gettext-style, the English text is the key. Every player-visible string goes thr
 
 ## Text
 All text goes through `client.drawText(pass, str, x, y, z, opts)` (3D and 2D HUD). Rich tags (`{c r=1}red{/c}`,
-`{wavy}`, `{coin}` icons), fonts from `fonts/`, custom effects: TEXT.md.
+`{wavy}`, `{coin}` icons), fonts from `assets/fonts/`, custom effects: TEXT.md.
 
 ## Drawing
 Immediate mode, auto-instanced: set `e.model = "rock"` (and optionally `e.material`, `e.tint`) and it draws; or call
 `client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)` from a type's `draw` hook every frame. One draw call
-per (model, material), however many ents. Assets by basename: models/, textures/, shaders/. Materials: materials.lua.
+per (model, material), however many ents. Assets by basename, from assets/ (models/, textures/, shaders/, post/, fonts/). Materials: materials.lua.
 Details and shader rules: DRAW.md. Frame order, post, budgets (`lovr . --bench`): RENDER.md.
 Ready-made visual components (text, nametag, health bar, billboard, popup): set the field, DRAW.md (Components).
 

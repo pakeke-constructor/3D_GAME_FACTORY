@@ -2,9 +2,9 @@
 Everything is immediate mode: nothing is retained between frames, so nothing can go stale.
 
 ## Assets (by name, lazy, idempotent)
-- `models/**/<name>.glb|.gltf|.obj`, `textures/**/<name>.png|...`: the name is the file basename, unique per folder
-  (duplicates error at startup). Loaded on first use: `client.model(name)` (LOVR Model), `client.texture(name)`,
-  `client.shader(name)`. Unknown names error; `client.isModel(name)` is the soft check.
+- Everything in `assets/`: `models/**/<name>.glb|.gltf|.obj`, `textures/**/<name>.png|...`, `shaders/**/<name>.glsl`,
+  `post/**/<name>.glsl`. Folders are walked at startup: the name is the file basename, unique per folder (duplicates
+  error). Loaded on first use: `client.model(name)` (LOVR Model), `client.texture(name)`, `client.shader(name)`. Unknown names error; `client.isModel(name)` is the soft check.
 
 ## Drawing ents
 - Ent with `model` and no `draw` hook: drawn automatically at its transform (`x y z yaw pitch roll scale`) with
@@ -48,13 +48,13 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
   back-to-front, no depth write), `shadow` (default true), `cull` ("back"/"front").
 - Every other key is sent to the shader by name: number, `{x,y,z,w}`, `"#rrggbb[aa]"` (colour, linear vec4), other
   string = texture. A key the shader doesn't declare errors on first use. Variables a material doesn't set are ZERO.
-- No `material` = material "default" (materials.lua, shaders/default.glsl): the model's own glTF colours/textures,
+- No `material` = material "default" (materials.lua, assets/shaders/default.glsl): the model's own glTF colours/textures,
   tinted, simple sun.
 
 ## Shaders (game-owned: rewrite freely for the look)
-- `shaders/<name>.glsl`: fragment stage, `vec4 lovrmain()`. Optional `shaders/<name>.vert.glsl`, else
-  `shaders/default.vert.glsl`. `shaders/depth.glsl` draws shadow casters. Snippets in `shaders/lib/`, via `#include`.
-- EVERY material shader (both stages) starts with `#include "shaders/lib/instance.glsl"`. It gives `instance.tint`
+- `assets/shaders/<name>.glsl`: fragment stage, `vec4 lovrmain()`. Optional `<name>.vert.glsl`, else
+  `default.vert.glsl`. `depth.glsl` draws shadow casters. Snippets in `assets/shaders/lib/`, via `#include`.
+- EVERY material shader (both stages) starts with `#include "assets/shaders/lib/instance.glsl"`. It gives `instance.tint`
   and `instance.params` (per-ent values: never use uniforms for those). Custom vertex stages call `instancePosition()`.
 - Scene inputs: every key of `client.scene` (sunDirection, sunColor, ambient, ...) is sent to every shader that
   declares a uniform of that name. Opt in by declaring it.

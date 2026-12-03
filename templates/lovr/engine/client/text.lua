@@ -7,14 +7,14 @@ local effects, icons = g.registry("text effect"), g.registry("text icon")
 -- i = char index in the plain string (1-based, spaces count), t = seconds. args = numeric tag args.
 function client.defineTextEffect(name, fn) effects.add(name, fn) end
 
--- `{name}` / `{name scale=2}` draws the texture inline. Loaded on first draw.
-function client.defineTextIcon(name, path) icons.add(name, { path = path }) end
+-- `{name}` / `{name scale=2}` draws the texture (name in assets/textures/) inline.
+function client.defineTextIcon(name, texture) icons.add(name, { texture = texture }) end
 
--- Lazy: fonts/<locale>/<name>, then fonts/<name> (.ttf|.otf). "default" without a file = LOVR's built-in font.
+-- Lazy: assets/fonts/<locale>/<name>, then assets/fonts/<name> (.ttf|.otf). "default" without a file = LOVR's built-in font.
 local fonts = {}
 local function getFont(name)
   if fonts[name] then return fonts[name] end
-  for _, path in ipairs({ "fonts/" .. loc.locale .. "/" .. name, "fonts/" .. name }) do
+  for _, path in ipairs({ "assets/fonts/" .. loc.locale .. "/" .. name, "assets/fonts/" .. name }) do
     for _, ext in ipairs({ ".ttf", ".otf" }) do
       if lovr.filesystem.isFile(path .. ext) then
         fonts[name] = lovr.graphics.newFont(path .. ext, 48)
@@ -126,7 +126,7 @@ local function applyFx(l, n, t, r, g_, b, a)
 end
 
 -- Draws text at (x, y, z). str may contain richtext tags (TEXT.md). All opts optional:
---   scale (1 = 1m line height), color (hex or {r,g,b,a}), font (name in fonts/), wrap (meters, before scale),
+--   scale (1 = 1m line height), color (hex or {r,g,b,a}), font (name in assets/fonts/), wrap (meters, before scale),
 --   align ("left"|"center"|"right"), valign ("top"|"middle"|"bottom"), orientation (quaternion; billboards pass the camera's)
 function client.drawText(pass, str, x, y, z, opts)
   opts = opts or NOOPTS
@@ -189,9 +189,8 @@ function client.drawText(pass, str, x, y, z, opts)
     applyFx(l, ic.first, t, r, g_, b, a)
     local v1, v4 = verts[ic.first * 4 - 3], verts[ic.last * 4]
     local size = l.ascent * ic.scale * gl.s
-    ic.def.texture = ic.def.texture or lovr.graphics.newTexture(ic.def.path)
     pass:setColor(gl.r, gl.g, gl.b, gl.a)
-    pass:setMaterial(ic.def.texture)
+    pass:setMaterial(client.texture(ic.def.texture))
     pass:plane((v1[1] + v4[1]) / 2 + gl.dx * em, flip * ((v1[2] + v4[2]) / 2 + gl.dy * em), 0, size, flip * size)
   end
   pass:pop()

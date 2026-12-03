@@ -1,4 +1,4 @@
--- Sandbox scripts + live REPL (SANDBOX.md). Required by engine/client/boot.lua only with --sandbox=<script> or --live.
+-- Sandbox scripts + live REPL (SANDBOX.md). Required by main.lua only with --sandbox=<script> or --live.
 -- A script (or live chunk) is a coroutine resumed once per frame, in an env of the helpers below over _G.
 local A, WS = client.args, ".workspace/"
 local FOV, TILE, REC_TILE = 1, 512, 256
@@ -297,10 +297,18 @@ if A.sandbox then
   end
 end
 
+-- Fixed dt 1/60, paced to 60 fps: repeatable runs whose game time keeps up with the server's real-time ticks.
+local DT, nextFrame, update = 1 / 60, 0, lovr.update
+function lovr.update()
+  local now = lovr.timer.getTime()
+  nextFrame = max(now, nextFrame + DT)
+  lovr.timer.sleep(nextFrame - now)
+  update(DT)
+end
+
 local nextPoll = 0
 g.on("update", function(dt)
   frameNo, time = frameNo + 1, time + dt
-  if not lovr.system.isWindowOpen() then lovr.timer.sleep(max(0, 1 / 60 - dt)) end -- headless: don't spin
   if A.live and not job and time >= nextPoll then -- run.py --live drops .workspace/live.lua
     nextPoll = time + .25
     local f = io.open(WS .. "live.lua")

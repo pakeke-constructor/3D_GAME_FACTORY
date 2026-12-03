@@ -1,9 +1,10 @@
 -- nametag + health bar above the ent's top (e.height, else its model's bounds), facing the camera, constant on-screen
--- size, faded out beyond RANGE meters. Depth-tested: walls hide them.
+-- size, faded out beyond RANGE meters. Depth-tested: walls hide them. Tag: minecraft-style, on a translucent black box.
 -- e.nametag = "Bob" (shown as-is, names aren't translated). e.health / e.maxHealth: bar, hidden when full, under the tag.
 local RANGE, SIZE = 30, 0.03 -- meters; text height as a fraction of the screen height
 local tag = { color = { 1, 1, 1, 1 } }
-local BACK, FILL = { 0, 0, 0, 0.6 }, { 0.9, 0.2, 0.2, 1 }
+local BACK, FILL, TAGBACK = { 0, 0, 0, 0.6 }, { 0.9, 0.2, 0.2, 1 }, { 0, 0, 0, 0.4 }
+local font = lovr.graphics.getDefaultFont() -- the tag's font: widths in line heights
 
 -- -> top x, y, z, size (meters per SIZE of screen), alpha
 local function place(e)
@@ -20,6 +21,14 @@ g.on("drawTransparent", function(pass)
     local x, y, z, s, a = place(e)
     if a > 0 then
       tag.scale, tag.color[4] = s, a
+      pass:push()
+      pass:translate(x, y + 1.2 * s, z)
+      pass:rotate(q)
+      pass:scale(s)
+      TAGBACK[4] = 0.4 * a
+      pass:setColor(TAGBACK)
+      pass:plane(0, 0, -0.01, font:getWidth(e.nametag) + 0.3, 1)
+      pass:pop()
       client.drawText(pass, e.nametag, x, y + 1.2 * s, z, tag)
     end
   end
