@@ -26,10 +26,14 @@ Reuses a tonne of abstractions from other projects.
 
 
 ### Architecture:
+```
+runtime/**: The agent runtime in python. This is what runs on the VPS.
+template/**: The opinionated template project in lua. shared tools.
+projects/<project_id>/**: projects. Each one gets a git-repo.
 
-- manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS fleet.
-- gui.py: A TUI using `blessed` that allows the human to inspect the runtime "world state" of the VPS. good for debuggability.
-
+manage.py: A CLI-tool (used by LLMs on my laptop) to inspect and manage the VPS fleet.
+gui.py: A TUI using `blessed`, allowing human to view the runtime of the VPS.
+```
 
 ### Ideology:
 
