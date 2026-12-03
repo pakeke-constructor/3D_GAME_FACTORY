@@ -1,4 +1,4 @@
--- Client Lua state (main thread). Never loads server/. The server always runs in its own thread (engine/server/boot.lua).
+-- Client Lua state (main thread). Never loads systems/server/. The server always runs in its own thread (engine/server/boot.lua).
 require("engine.shared.g")
 local buffer = require("string.buffer")
 
@@ -59,8 +59,8 @@ require("materials")
 require("engine.client.net")
 
 g.requireFolder("content")
-g.requireFolder("shared")
-g.requireFolder("client")
+g.requireFolder("systems/shared")
+g.requireFolder("systems/client")
 loc.lock() -- strings registered after this error, so the dump is complete
 if client.args["loc-dump"] then loc.writeDump(); os.exit(0) end
 

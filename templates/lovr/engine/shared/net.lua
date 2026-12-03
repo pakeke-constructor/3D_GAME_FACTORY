@@ -45,8 +45,7 @@ local check = {
 
 local packets, byName = require("engine.shared.net_packets"), {}
 for i, p in ipairs(packets) do
-  p.id, p.name, p.schema, p.dir, p.channel = i, p[1], p[2], p[3], p[4] == "state" and 1 or 0
-  p.checks = {}
+  p.id, p.checks = i, {}
   for j, ty in ipairs(p.schema) do p.checks[j] = check[ty] or error("Unknown arg type " .. ty .. " in packet " .. p.name) end
   byName[p.name] = p
 end

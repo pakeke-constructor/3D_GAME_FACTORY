@@ -28,9 +28,9 @@ require("engine.shared.loc")
 require("events")
 local net = require("engine.server.net")
 g.requireFolder("content")
-g.requireFolder("shared")
-loc.lock() -- server/ can't register strings: the server never translates
-g.requireFolder("server")
+g.requireFolder("systems/shared")
+loc.lock() -- systems/server/ can't register strings: the server never translates
+g.requireFolder("systems/server")
 
 g.call("load", args)
 net.start(args)

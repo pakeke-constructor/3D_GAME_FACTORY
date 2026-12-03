@@ -1,10 +1,10 @@
 --[[ Localization, gettext-style: the English text IS the key. No ID tables. Global `loc`, loaded on both sides.
 
 Rules:
-- Call loc / loc.interp / loc.keyword at MODULE TOP LEVEL (as locals), in content/, shared/ or client/.
+- Call loc / loc.interp / loc.keyword at MODULE TOP LEVEL (as locals), in content/, systems/shared/ or systems/client/.
   Registering a new string after boot errors, so `lovr . --loc-dump` is guaranteed to see every string.
 - The server never translates: it sends English source text + vars, each client translates at draw (loc.tr).
-  So server/ can't register strings (errors); text the server sends is defined in content/ or shared/.
+  So systems/server/ can't register strings (errors); text the server sends is defined in content/ or systems/shared/.
 - Text is translated at load time. Changing language = loc.setLocale(code) + client.restart().
 
   local GREETING = loc("Hello!")                               -- string
@@ -45,8 +45,8 @@ local function key(text, meta)
 end
 
 local function late(k, level)
-  error(("loc: %q registered after boot. Call loc/interp/keyword at module top level in content/, shared/ or client/ "
-    .. "(the server never translates)"):format(k), level)
+  error(("loc: %q registered after boot. Call loc/interp/keyword at module top level in content/, systems/shared/ or "
+    .. "systems/client/ (the server never translates)"):format(k), level)
 end
 
 local function register(text, meta)
@@ -88,7 +88,7 @@ function loc.interp(text, vars, meta)
 end
 
 -- loc.keyword(text, description) -> translated keyword. A game term translated first, as a glossary, so every string
--- uses the same word. Declare each term once (shared/keywords.lua); the first description wins.
+-- uses the same word. Declare each term once (content/keywords.lua); the first description wins.
 function loc.keyword(text, description)
   assert(text ~= "" and description and description ~= "", "loc.keyword needs text and a description")
   if not keywords[text] then

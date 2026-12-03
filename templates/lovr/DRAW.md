@@ -15,7 +15,7 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 - These only RECORD. The frame issues one instanced draw per (model, material) bucket, so 500 rocks = 1 draw.
   Draw raw `pass:` geometry only for debug; it bypasses materials and batching.
 
-## Components (client/components/): set a field, it draws. Fields: components.lua
+## Components (systems/client/): set a field, it draws. Fields: components.lua
 - `text` (+ `textColor`, `textScale`, `textOffset`): world text facing the camera; English source, shown via `loc.tr`.
 - `nametag`, and `health`/`maxHealth` (bar, hidden when full): above the ent's top (`height`, else model bounds),
   constant screen size, fade past 30 m, depth-tested.

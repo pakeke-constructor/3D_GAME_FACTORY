@@ -1,4 +1,4 @@
-// Billboard component material (client/components/billboard.lua): unlit texture * instance.tint.
+// Billboard component material (systems/client/billboard.lua): unlit texture * instance.tint.
 #include "shaders/lib/instance.glsl"
 
 uniform texture2D tex;

@@ -7,11 +7,12 @@ even in singleplayer. Primer for LOVR itself: LOVR.md.
 main.lua            forwards LOVR callbacks into events. Never put game code here
 events.lua          THE event tree (SSOT for game flow). Read it to follow the game
 components.lua      every ent field, documented (LuaLS only)
-content/            one file per ent type: g.defineType(...). Loaded on BOTH sides
-shared/ server/ client/   game systems. The folder is the side: server/ never loads on the client and vice versa
+content/            one file per ent type: g.defineType(...), + keywords.lua (loc glossary). Loaded on BOTH sides
+systems/<side>/     shared/ server/ client/: systems listen to events (g.on) and give components (ent fields)
+                    behaviour. The folder is the side: systems/server/ never loads on the client and vice versa
 engine/             template-owned. Read the docs, not the code
 ```
-content/cube.lua and server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
+content/cube.lua and systems/server/world.lua are a minimal example (a spinning cube), tools/sandbox/smoke.lua tests the
 engine with it: replace all three. All folders above are auto-required, recursively, sorted. No manifests.
 Types, events and packets must match on both sides: define types in content/ only. A type defined on one side gets
 the client rejected ("build mismatch").
@@ -57,11 +58,11 @@ safe: it can never leak into the next game. `client.args` (also passed to `load`
 ## Localization
 gettext-style, the English text is the key. Every player-visible string goes through `loc` (details: engine/shared/loc.lua).
 - `local TITLE = loc("Start game")` / `loc.interp("%{n} coins")` / `loc.keyword("pulse", "what it means")` at MODULE TOP
-  LEVEL only, in content/, shared/ or client/. Registering later errors. Use `{context = ...}` for ambiguous text.
+  LEVEL only, in content/, systems/shared/ or systems/client/. Registering later errors. Use `{context = ...}` for ambiguous text.
 - The server never translates: replicate English source text + vars, clients show it with `loc.tr(text, vars)`.
 - Language: `loc.setLocale("fr")` + `client.restart()`. `lovr . --locale=fr` to test. `loc.locale` = current code.
 - Translate: `lovr . --loc-dump`, then `python tools/localization/localize.py [locale ...]` (env OPENAI_API_KEY,
-  LOC_MODEL, optional OPENAI_BASE_URL). Per-game translator prompt: localization/prompt.md. Glossary: shared/keywords.lua.
+  LOC_MODEL, optional OPENAI_BASE_URL). Per-game translator prompt: localization/prompt.md. Glossary: content/keywords.lua.
 
 ## Text
 All text goes through `client.drawText(pass, str, x, y, z, opts)` (3D and 2D HUD). Rich tags (`{c r=1}red{/c}`,

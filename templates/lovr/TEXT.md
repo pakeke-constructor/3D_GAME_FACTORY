@@ -29,7 +29,7 @@ Strings without `{` or `}` take the fast path (one `Pass:text`). Works in 3D and
 Icons: `client.defineTextIcon("coin", "textures/coin.png")` at load time, then `{coin}` / `{coin scale=2}` inline
 (scale>1 reserves ceil(scale) glyph widths).
 
-Custom effects (client/, load time): `client.defineTextEffect(name, function(args, gl, i, t) ... end)`.
+Custom effects (systems/client/, load time): `client.defineTextEffect(name, function(args, gl, i, t) ... end)`.
 Pure function: edit `gl.dx, gl.dy` (offset, line heights), `gl.s` (scale), `gl.r, gl.g, gl.b, gl.a`.
 `i` = char index (spaces count), `t` = seconds. No state: derive everything from `i` and `t`.
 

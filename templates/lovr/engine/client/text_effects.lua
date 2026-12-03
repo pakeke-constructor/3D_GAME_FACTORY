@@ -1,5 +1,5 @@
 -- Default richtext effects. fn(args, gl, i, t): pure; edits gl.dx/dy (line heights), gl.s, gl.r/g/b/a.
--- Add game effects the same way from client/ (client.defineTextEffect).
+-- Add game effects the same way from systems/client/ (client.defineTextEffect).
 local def = client.defineTextEffect
 local sin, pi, floor = math.sin, math.pi, math.floor
 

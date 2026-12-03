@@ -19,7 +19,7 @@
 ---@field tint string|number[]? per-instance colour: "#rrggbb[aa]" or linear {r,g,b,a}. Shaders read instance.tint
 ---@field params number[]? per-instance free vec4 {a,b,c,d} for the material shader (instance.params), e.g. hit flash
 ---@field owner integer? peerId of the client that controls this ent's transform (x,y,z,yaw,pitch,roll). NET.md
--- Visual components (client/components/, DRAW.md): set the field and it draws.
+-- Visual components (systems/client/, DRAW.md): set the field and it draws.
 ---@field text string? world text at the ent, facing the camera. English source, shown via loc.tr
 ---@field textColor number|number[]? 0xrrggbb or {r,g,b,a}, default white
 ---@field textScale number? line height, meters (0.3)
