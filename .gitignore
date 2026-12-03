@@ -1,0 +1,39 @@
+
+# ex6
+.ex6/
+.ex6.history/
+.ex6.worktrees/
+.workspace/
+.EX6_CONTEXT_DUMP*
+tmpclaude-*-cwd
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments
+.env
+.env.*
+.venv/
+venv/
+
+# Data / outputs
+*.sqlite
+*.db
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
