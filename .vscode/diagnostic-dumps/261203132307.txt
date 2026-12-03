@@ -1,6 +1,7 @@
 Diagnostic Dumper
-Generated: 2026-12-03T14:05:15+13:00
+Generated: 2026-12-03T14:57:12+13:00
 Workspace: c:\_PROGRAMMING\LOVR\_SLOP_MACHINE
-Errors: 0 | Warnings: 0 | Information: 0 | Hints: 0
+Errors: 1 | Warnings: 0 | Information: 0 | Hints: 0
 
-No diagnostics.
+runtime/runtime.py
+  8:5 [ERROR] Pylance (reportUndefinedVariable): "pull_task" is not defined
