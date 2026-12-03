@@ -49,7 +49,6 @@ State. Bad state causes most bugs. In order of preference:
 4. Otherwise make it invalidatable, or make its consumers aware it may be stale.
 Test: if someone randomly corrupted memory or state, behaviour may change, but nothing may stay broken.
 
-
-NOTE: Sometimes, following a principle may require a tradeoff.
+Resumable and robust: We should be able to start (or stop) the system AT ANY POINT, and nothing should EVER break. It's okay to lose in-progress tasks. Git is the SSOT for task-completion within a project.
 
 

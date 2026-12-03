@@ -34,3 +34,8 @@ NOTE: most of the tools for creating 3d-models will be unique to the project's s
 model agents MUST be image capable, and they must have an easy way of visualizing the model once done.
 """)
 
+
+## TODO: define actual agents here.
+# use astra-6 for everything,
+# and sol 5.6 for anything not needing frontier. (like ref-preprocess)
+
