@@ -1,1 +1,1 @@
-git@github.com:pakeke-constructor/ex6.git 5f848e8c4b0c1bc9ff6a005a4df30a00c0e9c65c
+git@github.com:pakeke-constructor/ex6.git b476cbaa78b60d64e394307fd4c863011840cc00

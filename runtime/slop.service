@@ -1,0 +1,16 @@
+# Install: ln -sf /opt/slop/runtime/slop.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now slop
+# Logs: journalctl -u slop -f
+# Inspections in the first 3 hours (fleet stops for each; transient, gone after a reboot):
+#   systemd-run --unit=slop-inspect --working-directory=/opt/slop bash -c 'for i in 1 2 3; do sleep 3600; timeout 90m .venv/bin/python runtime/inspection.py; systemctl start slop; done'
+[Unit]
+Description=game factory runtime
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/slop
+ExecStart=/opt/slop/.venv/bin/python -u runtime/runtime.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
