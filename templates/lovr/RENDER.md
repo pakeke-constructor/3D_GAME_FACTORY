@@ -18,7 +18,7 @@ rewrite freely: `assets/shaders/`, `assets/post/`, `src/post.lua`, `src/material
 ## Scene inputs (client.scene)
 Every key is sent to every material and post shader that declares a uniform of that name: declare it to opt in.
 Game-set: `sunDirection` (towards the sun), `sunColor`, `ambient`; add your own (fog, palette, ...).
-Engine-set every frame: `time`, and the sun shadow: `shadowMap`, `shadowSampler`, `lightViewProj`. Use them via
+Engine-set every frame: `time`, `inverseProjection` (camera clip -> view space, for depth-based post), and the sun shadow: `shadowMap`, `shadowSampler`, `lightViewProj`. Use them via
 `#include "assets/shaders/lib/shadow.glsl"`: `sunShadow(PositionWorld)` = 1 lit, 0 shadowed. The map covers 20 m around
 `camera.target`.
 
@@ -30,6 +30,9 @@ Engine-set every frame: `time`, and the sun shadow: `shadowMap`, `shadowSampler`
   (reverse Z: 1 near, 0 = sky). `Resolution` is built in. Params come from the `src/post.lua` entry, sent like material
   values: `{ "vignette", mask = "vignette", color = "#ffffff", strength = 0.4 }`.
 - Need a normal or extra buffer for an effect? Reconstruct from `sceneDepth` (e.g. ink edges from depth jumps).
+- Post passes don't blend: an effect may write data in alpha for the next one (`ssao` writes AO, `ssao_blur` applies it).
+- SSAO (on by default, the main shading of the look): `{ "ssao", radius = m, strength = k, bias = 0..1 }, { "ssao_blur" }`
+  in src/post.lua. Remove both to turn it off.
 - Shader errors only show when the game runs: run it after every edit.
 
 ## Bench (budgets)

@@ -52,7 +52,8 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
 - Every other key is sent to the shader by name: number, `{x,y,z,w}`, `"#rrggbb[aa]"` (colour, linear vec4), other
   string = texture. A key the shader doesn't declare errors on first use. Variables a material doesn't set are ZERO.
 - No `material` = material "default" (src/materials.lua, assets/shaders/default.glsl): the model's own glTF colours/textures,
-  tinted, simple sun.
+  tinted, unlit (shape comes from SSAO, RENDER.md):
+  `sunColor` where lit, `ambient` in sun shadow.
 
 ## Shaders (game-owned: rewrite freely for the look)
 - `assets/shaders/<name>.glsl`: fragment stage, `vec4 lovrmain()`. Optional `<name>.vert.glsl`, else

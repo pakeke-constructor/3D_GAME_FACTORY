@@ -211,6 +211,7 @@ local sunPos = {}
 client.scene.shadowMap = shadowMap
 client.scene.shadowSampler = lovr.graphics.newSampler({ filter = "linear", wrap = "clamp", compare = "lequal" })
 client.scene.lightViewProj = lovr.math.newMat4()
+client.scene.inverseProjection = lovr.math.newMat4() -- camera's, this frame: view-space positions from sceneDepth
 
 local function renderShadow(target)
   local d = client.scene.sunDirection
@@ -265,6 +266,7 @@ function client.renderFrame(out)
   s:setClear(lovr.graphics.getBackgroundColor())
   s:setViewPose(1, V:target(cam.position, cam.target))
   s:setProjection(1, P:perspective(cam.fov, w / h, cam.near, 0))
+  client.scene.inverseProjection:set(P):invert()
   -- record: every ent (draw hook in ent space, else e.model), then the draw event (world space)
   for e in g.query("type") do drawEnt(e, s) end
   g.call("draw", s)
@@ -275,11 +277,11 @@ function client.renderFrame(out)
   flush(s, "transparent")
   s:setDepthWrite(false)
   g.call("drawTransparent", s)
-  -- 4. post chain: each effect reads the previous colour (ColorTexture) + sceneDepth
+  -- 4. post chain: each effect reads the previous colour (ColorTexture, alpha = data for it) + sceneDepth
   local src = t[1]
   for i, fx in ipairs(chain) do
     local p = i < #chain and t.submit[i + 2] or out
-    if p ~= out then p:reset() end
+    if p ~= out then p:reset(); p:setBlendMode() end -- unblended: alpha passes data to the next effect
     p:setShader(fx.shader)
     sendScene(p, fx.shader)
     for k, v in pairs(fx.sends) do p:send(k, v) end
