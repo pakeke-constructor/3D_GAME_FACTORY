@@ -3,8 +3,8 @@ The engine fixes the frame order and file layout, never the look. Every visual c
 rewrite freely: `assets/shaders/`, `assets/post/`, `src/post.lua`, `src/materials.lua`, `client.scene`. Pipeline code: src/engine/client/draw.lua.
 
 ## Frame (client.renderFrame, fixed order; plug in, don't reorder)
-0. Record: type `draw(e, pass)` hooks (else `e.model` draws itself), then the `draw` event. Only `client.drawModel` /
-   `client.drawEnt` here (DRAW.md); they queue instanced draws.
+0. Record: every ent's type `draw(e, pass)` hook in ent space (else `e.model` draws itself), then the `draw` event
+   (world space). Only `client.drawModel` here (DRAW.md); it queues instanced draws.
 1. Shadow: casters (`shadow ~= false`) into the sun's shadow map with `assets/shaders/depth.glsl`.
 2. Opaque: one instanced draw per (material, model).
 3. Transparent: `blend` materials back to front, then the `drawTransparent(pass)` event: immediate world-space draws

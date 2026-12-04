@@ -9,7 +9,10 @@ Everything is immediate mode: nothing is retained between frames, so nothing can
 ## Drawing ents
 - Ent with `model` and no `draw` hook: drawn automatically at its transform (`x y z yaw pitch roll scale`) with
   `material`, `tint`, `params` (see src/components.lua).
-- Custom: the type's `draw = function(e, pass) ... end` runs every frame; call `client.drawModel` / `client.drawEnt(e)` in it.
+- Custom: the type's `draw = function(e, pass) ... end` runs every frame IN THE ENT'S SPACE: `client.drawModel` coords
+  are relative to the ent (origin = its feet, -Z = its forward, scaled by `e.scale`). Limbs/parts = several drawModel
+  calls: `client.drawModel("arm", 0.3, 1.4, 0, 1, swing, 1, 0, 0)`. Its own model: `client.drawModel(e.model, 0, 0, 0, 1, 0, 0, 1, 0, e)`.
+  Outside hooks (the `draw` event, pods) drawModel is world space.
   Visual-only motion (bob, spin) is computed from time + `e.id` here; never written back to the ent.
 - `client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)`, opts = `{material=, tint=, params=}`.
 - These only RECORD. The frame issues one instanced draw per (model, material) bucket, so 500 rocks = 1 draw.

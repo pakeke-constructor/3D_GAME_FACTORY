@@ -1,5 +1,5 @@
 -- Immediate-mode, auto-instanced model drawing + materials. Docs: DRAW.md.
--- drawModel/drawEnt only record into a bucket per (material, model); each bucket is ONE instanced draw.
+-- drawModel only records into a bucket per (material, model); each bucket is ONE instanced draw.
 -- Buckets are emptied every frame, so nothing retained can go stale. Warm frames allocate nothing.
 
 ---------------------------------------------------------------- materials
@@ -92,20 +92,26 @@ local function record(model, material, tint, params)
   b.n = b.n + 1
 end
 
+local E = lovr.math.newMat4() -- space drawModel draws in: the ent's while its draw hook runs (drawEnt), else world
+
 -- Draws a model by name, mirroring Pass:draw. opts (optional) = {material = name, tint = "#hex"|{r,g,b,a}, params = {4}}.
 function client.drawModel(name, x, y, z, scale, angle, ax, ay, az, opts)
-  M:identity():translate(x or 0, y or 0, z or 0):rotate(angle or 0, ax or 0, ay or 1, az or 0):scale(scale or 1)
+  M:set(E):translate(x or 0, y or 0, z or 0):rotate(angle or 0, ax or 0, ay or 1, az or 0):scale(scale or 1)
   record(name, opts and opts.material, opts and opts.tint, opts and opts.params)
 end
 
--- Draws e.model at the ent's transform with e.material, e.tint, e.params. The default for ents without a draw hook.
-function client.drawEnt(e)
-  M:identity():translate(e.x, e.y, e.z)
-  if e.yaw then M:rotate(e.yaw, 0, 1, 0) end
-  if e.pitch then M:rotate(e.pitch, 1, 0, 0) end
-  if e.roll then M:rotate(e.roll, 0, 0, -1) end
-  M:scale(e.scale or 1)
-  record(e.model, e.material, e.tint, e.params)
+-- Enters e's space (x y z yaw pitch roll scale), then runs its type's draw hook, else draws e.model there with e's
+-- material, tint, params.
+local function drawEnt(e, pass)
+  local draw = g.entTypes.get(e.type).draw
+  if not (draw or e.model) then return end
+  E:identity():translate(e.x or 0, e.y or 0, e.z or 0)
+  if e.yaw then E:rotate(e.yaw, 0, 1, 0) end
+  if e.pitch then E:rotate(e.pitch, 1, 0, 0) end
+  if e.roll then E:rotate(e.roll, 0, 0, -1) end
+  E:scale(e.scale or 1)
+  if draw then draw(e, pass) else client.drawModel(e.model, 0, 0, 0, 1, 0, 0, 1, 0, e) end
+  E:identity()
 end
 
 ---------------------------------------------------------------- upload + flush
@@ -259,11 +265,8 @@ function client.renderFrame(out)
   s:setClear(lovr.graphics.getBackgroundColor())
   s:setViewPose(1, V:target(cam.position, cam.target))
   s:setProjection(1, P:perspective(cam.fov, w / h, cam.near, 0))
-  -- record: type draw hooks (else e.model), then the draw event
-  for e in g.query("type") do
-    local draw = g.entTypes.get(e.type).draw
-    if draw then draw(e, s) elseif e.model then client.drawEnt(e) end
-  end
+  -- record: every ent (draw hook in ent space, else e.model), then the draw event (world space)
+  for e in g.query("type") do drawEnt(e, s) end
   g.call("draw", s)
   upload(s)
   -- 1. shadow, 2. opaque, 3. transparent + immediate world-space draws
