@@ -51,7 +51,7 @@ def ready_beads():
 
 def lines_since_simplify(proj):
     base = git(proj, "log", "-1", "--format=%H", r"--grep=^\[simplify\]", "master") or git(proj, "rev-list", "--max-parents=0", "master")
-    stat = git(proj, "diff", "--numstat", base, "master")
+    stat = git(proj, "diff", "--numstat", base, "master", "--", ".", ":!.beads", ":!notes", ":!*.md") # code only
     return base, sum(int(l.split("\t")[0]) for l in stat.splitlines() if not l.startswith("-"))
 
 
@@ -79,6 +79,8 @@ def step(app, proj, attempts):
     log(os.path.basename(proj), key, f"(attempt {attempts[proj, key]})")
     git(proj, "checkout", "-B", "task")
     summary = run(agents.main_agent(app, proj), prompt)
+    if not summary:
+        raise RuntimeError("agent ended with no reply (provider error?)")
     git(proj, "add", "-A")
     git(proj, "commit", "--allow-empty", "-m", f"{msg}\n\n{summary}")
     git(proj, "checkout", "master")

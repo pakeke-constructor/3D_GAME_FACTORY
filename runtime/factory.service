@@ -1,13 +1,14 @@
 # Install: ln -sf /opt/factory/runtime/factory.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now factory
 # Logs: journalctl -u factory -f
 # Inspections in the first 3 hours (fleet stops for each; transient, gone after a reboot):
-#   systemd-run --unit=factory-inspect --working-directory=/opt/factory bash -c 'for i in 1 2 3; do sleep 3600; timeout 90m .venv/bin/python runtime/inspection.py; systemctl start factory; done'
+#   systemd-run --unit=factory-inspect --setenv=HOME=/root --working-directory=/opt/factory bash -c 'for i in 1 2 3; do sleep 3600; timeout 90m .venv/bin/python runtime/inspection.py; systemctl start factory; done'
 [Unit]
 Description=game factory runtime
 After=network-online.target
 
 [Service]
 WorkingDirectory=/opt/factory
+Environment=HOME=/root
 ExecStart=/opt/factory/.venv/bin/python -u runtime/runtime.py
 Restart=always
 RestartSec=30
