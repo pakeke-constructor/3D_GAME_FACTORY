@@ -6,6 +6,8 @@ local W, H = (A.resolution or "1280x720"):match("(%d+)x(%d+)")
 W, H = tonumber(W), tonumber(H)
 local vec3, mat4, max, abs = lovr.math.vec3, lovr.math.mat4, math.max, math.abs
 
+local crashReport = require("engine.shared.crash")
+
 local job                    -- {co, name, log, deadline, failed}
 local frameNo, time = 0, 0   -- frames and game seconds since boot
 local wall0 = os.time()      -- wall clock aligned to the second so multiplayer logs line up
@@ -282,14 +284,17 @@ local function start(path, name)
     if v == nil then return _G[k] end
     return v
   end }))
-  job.co = coroutine.create(fn)
+  job.co = coroutine.create(function()
+    local ok, report = xpcall(fn, crashReport)
+    if not ok then error(report, 0) end
+  end)
 end
 
 if A.sandbox then
   start(A.sandbox, A.sandbox:match("([^/\\]+)%.lua$"))
   -- Any engine error (main or server thread) fails the run with a nonzero exit code instead of the error screen.
   function lovr.errhand(msg)
-    if job then fail("ENGINE ERROR: " .. tostring(msg) .. "\n" .. debug.traceback()); finish() end
+    if job then fail("ENGINE ERROR: " .. crashReport(msg, 4)); finish() end
     return function() return 1 end
   end
   function lovr.threaderror(_, msg)
@@ -324,6 +329,6 @@ g.on("update", function(dt)
     return finish()
   end
   local ok, err = coroutine.resume(job.co)
-  if not ok then fail("ERROR: " .. tostring(err) .. "\n" .. debug.traceback(job.co)) end
+  if not ok then fail("ERROR: " .. err) end
   if not ok or coroutine.status(job.co) == "dead" then finish() end
 end)

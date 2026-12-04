@@ -52,9 +52,26 @@ end
 
 ---------------------------------------------------------------- codec
 -- Datagram = encoded header (sender's net.now()) followed by packets, each = encoded id then one encoded value per arg.
+-- Field names in the key dictionary go on the wire as small ints; numbers stay native doubles.
 
-local packed = buffer.new()
+local packed, reader, dict -- codec buffers sharing the key dictionary; made by net.init
 local outbox = setmetatable({}, { __mode = "k" }) -- [peer] = {[channel] = buffer}, sent on net.flush
+
+-- Builds the key dictionary: every field documented in src/components.lua plus every ent type default key, sorted. Both
+-- sides build it from the same files (the content hash covers it). Called once content is loaded, before any packet.
+function net.init()
+  local seen = {}
+  dict = {}
+  local function add(k)
+    if not seen[k] then seen[k] = true; dict[#dict + 1] = k end
+  end
+  for k in lovr.filesystem.read("src/components.lua"):gmatch("%-%-%-@field ([%w_]+)") do add(k) end
+  for _, def in ipairs(g.entTypes.list) do
+    for k in pairs(def) do if type(k) == "string" and net.isDefaultKey(def, k) then add(k) end end
+  end
+  table.sort(dict)
+  packed, reader = buffer.new({ dict = dict }), buffer.new({ dict = dict })
+end
 
 -- Encodes one packet. Returns a scratch buffer (valid until the next pack) and the packet's channel.
 function net.pack(name, ...)
@@ -89,7 +106,7 @@ function net.flush()
   end
 end
 
-local reader, args = buffer.new(), {}
+local args = {}
 
 local function decodePacket()
   local p = packets[reader:decode()]
@@ -164,12 +181,13 @@ end
 
 ---------------------------------------------------------------- content hash
 
--- Hash over packets, events and ent types (definition order): mismatched builds are rejected at hello, not desynced later.
+-- Hash over packets, events, ent types (definition order) and the key dictionary: mismatched builds are rejected at hello, not desynced later.
 function net.contentHash()
   local b = buffer.new()
   for _, p in ipairs(packets) do b:put(p.name, p.dir, p.channel, table.concat(p.schema, ","), ";") end
   for _, e in ipairs(g.events.list) do b:put(e.name, ";") end
   for _, t in ipairs(g.entTypes.list) do b:put(t.name, ";") end
+  b:put(table.concat(dict, ","))
   local s, h = b:tostring(), 5381
   for i = 1, #s do h = bit.band(h * 33 + s:byte(i), 0x7fffffff) end
   return h

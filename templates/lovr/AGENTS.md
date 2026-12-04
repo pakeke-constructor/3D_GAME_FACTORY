@@ -16,7 +16,7 @@ Read the doc for your task before the code.
 main.lua                    forwards LOVR callbacks into events. No game code
 conf.lua                    window, identity
 src/events.lua              THE event tree (SSOT for game flow)
-src/components.lua          every ent field, documented (LuaLS only)
+src/components.lua          every ent field, documented (LuaLS + net key dict)
 src/content/<type>.lua      one file per ent type (g.defineEntType). Both sides
 src/content/keywords.lua    localization glossary
 src/systems/<side>/         shared/ server/ client/. Folder = side

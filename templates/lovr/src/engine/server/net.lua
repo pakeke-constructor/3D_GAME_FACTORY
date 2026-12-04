@@ -10,6 +10,7 @@ local peers = {}                               -- [transport peer] = {id = peerI
 local nextPeer = 1
 local prev, changedAt, lastChange = {}, {}, {} -- [entId] = last seen fields / {[k] = time changed} / time of last change
 local events = buffer.new()                    -- this tick's forwarded events, packed; sent after spawns so their ents exist
+local state = buffer.new()                     -- one ent's sync/set this tick, packed once, posted to every peer knowing it
 local tickNo = 0
 local RESYNC_TICKS = math.floor(net.RESYNC / server.DT)
 local fields, removed, eventArgs = {}, {}, {}  -- scratch: packets are encoded on send, so these are reused
@@ -17,6 +18,7 @@ local dev                                      -- sandbox/live run: devLua is al
 
 -- Starts listening: always the in-process channel (local client), plus ENet on args.host (a port) if set.
 function M.start(args)
+  net.init()
   hosts[1] = net.localServer()
   if args.host then hosts[2] = net.enetServer(args.host) end
   dev = args.sandbox or args.live
@@ -153,18 +155,25 @@ function M.send()
   local now = server.time
   tickNo = tickNo + 1
   diff(now)
+  for id, e in pairs(g.ents) do
+    local resync = (id + tickNo) % RESYNC_TICKS == 0
+    local changed = lastChange[id] and lastChange[id] > now - net.REPEAT
+    state:reset()
+    for peer, s in pairs(peers) do
+      if s.id and not s.known[id] then
+        s.known[id] = true
+        net.send(peer, "ent", id, e.type, full(e))
+      elseif s.id and (resync or changed) then
+        if #state == 0 then
+          if resync then state:put((net.pack("sync", id, e.type, full(e))))
+          else state:put((net.pack("set", id, changes(e, now)))) end
+        end
+        net.post(peer, state, 1)
+      end
+    end
+  end
   for peer, s in pairs(peers) do
     if s.id then
-      for id, e in pairs(g.ents) do
-        if not s.known[id] then
-          s.known[id] = true
-          net.send(peer, "ent", id, e.type, full(e))
-        elseif (id + tickNo) % RESYNC_TICKS == 0 then
-          net.send(peer, "sync", id, e.type, full(e))
-        elseif lastChange[id] and lastChange[id] > now - net.REPEAT then
-          net.send(peer, "set", id, changes(e, now))
-        end
-      end
       if #events > 0 then net.post(peer, events, 0) end
       for id in pairs(s.known) do
         if not g.ents[id] then s.known[id] = nil; net.send(peer, "despawn", id) end

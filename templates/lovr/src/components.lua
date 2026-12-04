@@ -1,4 +1,4 @@
--- Every ent field, documented. LuaLS typing only: this file is never required.
+-- Every ent field, documented. Never required: LuaLS typing, and net.init reads the @field names (wire key dictionary).
 -- Ents are POD: numbers, strings, bools and flat tables of those. Refs to other ents are ids, never tables.
 -- A field used by only one type gets a `_` prefix (e.g. `_fuse`) so it can't collide with a future component.
 -- Type defaults: POD values in g.defineEntType(name, def) are copied onto each new ent.

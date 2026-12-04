@@ -26,6 +26,7 @@ end
 
 -- Connects to args.join ("host:port") over ENet, else to the in-process server thread. Called once by boot.
 function client.connect(args)
+  net.init()
   if args.join then host, server = net.enetClient(args.join) else host, server = net.localClient() end
 end
 

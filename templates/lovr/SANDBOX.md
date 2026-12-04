@@ -26,7 +26,8 @@ Helpers:
 - `wait(s)`, `frame()`, `wait_until(fn, timeout = 10) -> bool`, `set_timeout(s)`. Frames are a fixed 1/60 s (capped at 60 fps).
 - `log(...)`: lines start `[f123 4.56s 12:00:00.000]` = frame, game time, wall clock (lines up across processes).
 - `check(cond, msg) -> cond`: soft fail. `assert`/`error`: hard fail. Failures after the first say "(after failure)".
-  Engine errors (client or server thread) fail the run too.
+  Engine errors (client or server thread) fail the run too. Errors come with the error screen's info as text: stack,
+  source around each line, locals and upvalues (`lovr .` prints the same to stdout).
 - `server_eval(code) -> ...`: Lua (expression or statements) on the server, e.g. to spawn or move ents. Non-POD
   results come back as strings. Only works when the game runs as a sandbox/live session.
 - `player`: lazy value, recomputed on every access: the first ent with `e.owner == client.peerId`, or nil.

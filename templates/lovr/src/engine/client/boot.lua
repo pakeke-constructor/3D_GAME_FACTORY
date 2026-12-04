@@ -1,4 +1,16 @@
 -- Client Lua state (main thread). Never loads src/systems/server/. The server always runs in its own thread (src/engine/server/boot.lua).
+local crashReport = require("engine.shared.crash")
+-- Errors print crashReport (same info as the screen, as text), then show LOVR's screen. Loaded by hand: our
+-- require path hides it from LOVR.
+lovr.filesystem.load("errhand.lua")()
+local screen = lovr.errhand
+function lovr.errhand(msg)
+  print("ERROR: " .. crashReport(msg, 4))
+  local p = print
+  print = function() print = p end -- swallow the screen's own shorter print
+  return screen(msg) -- tail call keeps the screen's stack levels right
+end
+
 require("engine.shared.g")
 local buffer = require("string.buffer")
 
