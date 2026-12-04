@@ -24,7 +24,10 @@ def pinned_ex6():
 
 sys.path.insert(0, os.environ.get("EX6_DIR") or pinned_ex6())
 import ex6
-from _ex6 import beads, skills
+from _ex6 import beads, skills, provider_util
+
+os.environ.setdefault("EX6_INVOKES_DB", str(ex6.get_folder("provider_util") / "invokes2.db"))
+provider_util.configure_invoke_logging(True, path=os.environ["EX6_INVOKES_DB"])
 from _ex6.agents_long_horizon import run
 import agents
 
@@ -37,7 +40,10 @@ def log(*args):
 
 
 def git(proj, *args):
-    return subprocess.run(["git", *args], cwd=proj, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    try:
+        return subprocess.run(["git", *args], cwd=proj, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(f"git {' '.join(args)}: {e.stderr.strip()}") from e
 
 
 def reset(proj):
@@ -58,7 +64,7 @@ def lines_since_simplify(proj):
 def next_task(proj, attempts):
     """(key, prompt, commit msg) of the next thing to do, or None."""
     base, n = lines_since_simplify(proj)
-    if n > SIMPLIFY_LINES:
+    if n > SIMPLIFY_LINES and attempts[proj, f"simplify@{base}"] < MAX_ATTEMPTS:
         return f"simplify@{base}", agents.SIMPLIFY_PROMPT.format(base=base), "[simplify]"
     for i in ready_beads():
         if attempts[proj, i] < MAX_ATTEMPTS:
@@ -73,6 +79,8 @@ def step(app, proj, attempts):
     skills.refresh_skill_doc()
     task = next_task(proj, attempts)
     if not task:
+        if git(proj, "rev-list", "--count", "origin/master..master") != "0":
+            git(proj, "push", "-q", "origin", "master") # retry backups even when no tasks remain
         return False
     key, prompt, msg = task
     attempts[proj, key] += 1
@@ -85,7 +93,7 @@ def step(app, proj, attempts):
     git(proj, "commit", "--allow-empty", "-m", f"{msg}\n\n{summary}")
     git(proj, "checkout", "master")
     git(proj, "merge", "--ff-only", "task")
-    git(proj, "push", "-q", "origin", "master") # backup only; a failed push is caught up by the next task's push
+    git(proj, "push", "-q", "origin", "master")
     return True
 
 

@@ -10,6 +10,7 @@ Workflow:
 - Write a script in `.workspace/` (gitignored scratch for scripts, logs, images), e.g. `.workspace/jump_test.lua`.
 - `python tools/sandbox/run.py .workspace/jump_test.lua [--headless] [--resolution WxH] [--timeout S]`
   `--headless` opens no window; screenshots still work. Use it unless you want to watch.
+  Headless updates alone do not render: verify graphics with screenshots or explicit `client.renderFrame(offscreenPass)` calls, then `lovr.graphics.submit(offscreenPass)`. Use `lovr.draw(offscreenPass)` instead to include bench instrumentation; software Vulkan timings are not hardware GPU budgets.
 - Read the printed log (also `.workspace/<name>.log`) and the images. The runner exits nonzero on failure.
 - Model check, no script: `python tools/sandbox/run.py --model <name> .workspace/rock1.png` (sectional sheet).
 - Env `LOVR` = path to the lovr executable if `lovr` isn't on PATH.
