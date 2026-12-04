@@ -45,13 +45,13 @@ local check = {
 
 local packets, byName = require("engine.shared.net_packets"), {}
 for i, p in ipairs(packets) do
-  p.id, p.checks = i, {}
+  p.tag, p.checks = string.char(i), {}
   for j, ty in ipairs(p.schema) do p.checks[j] = check[ty] or error("Unknown arg type " .. ty .. " in packet " .. p.name) end
   byName[p.name] = p
 end
 
 ---------------------------------------------------------------- codec
--- Datagram = encoded header (sender's net.now()) followed by packets, each = encoded id then one encoded value per arg.
+-- Datagram = encoded header (sender's net.now()) followed by packets, each = id byte then one encoded value per arg.
 -- Field names in the key dictionary go on the wire as small ints; numbers stay native doubles.
 
 local packed, reader, dict -- codec buffers sharing the key dictionary; made by net.init
@@ -76,7 +76,7 @@ end
 -- Encodes one packet. Returns a scratch buffer (valid until the next pack) and the packet's channel.
 function net.pack(name, ...)
   local p = byName[name] or error("Unknown packet: " .. tostring(name))
-  packed:reset():encode(p.id)
+  packed:reset():put(p.tag)
   for i = 1, #p.schema do packed:encode((select(i, ...))) end
   return packed, p.channel
 end
@@ -109,7 +109,7 @@ end
 local args = {}
 
 local function decodePacket()
-  local p = packets[reader:decode()]
+  local p = packets[reader:get(1):byte()]
   if p then for i = 1, #p.schema do args[i] = reader:decode() end end
   return p
 end
