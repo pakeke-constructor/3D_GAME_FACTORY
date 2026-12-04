@@ -80,6 +80,7 @@ def step(app, proj, attempts):
     git(proj, "commit", "--allow-empty", "-m", f"{msg}\n\n{summary}")
     git(proj, "checkout", "master")
     git(proj, "merge", "--ff-only", "task")
+    git(proj, "push", "-q", "origin", "master") # backup only; a failed push is caught up by the next task's push
     return True
 
 
@@ -107,6 +108,7 @@ def new_project(project_id):
     git(proj, "init", "-b", "master")
     git(proj, "add", "-A")
     git(proj, "commit", "-m", "init from template")
+    subprocess.run(["gh", "repo", "create", project_id, "--private", "--source", proj, "--remote", "origin", "--push"], check=True)
     log(f"created {proj}")
 
 
