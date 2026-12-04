@@ -29,4 +29,4 @@ Session events: `peerJoined/peerLeft/input` (server), `connected/disconnected` (
 
 ## Packets
 All packets are in src/engine/shared/net_packets.lua (the protocol doc). You should not need new ones: use fields,
-input and forwarded events. Mismatched builds are rejected at connect (hash of packets, events and types).
+input and forwarded events. Mismatched builds are rejected at connect (hash of packets, events and ent types).

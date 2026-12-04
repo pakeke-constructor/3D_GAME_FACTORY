@@ -32,16 +32,16 @@ function g.requireFolder(dir)
   end
 end
 
----------------------------------------------------------------- types
+---------------------------------------------------------------- ent types
 
-local types = g.registry("type")
-g.types = types
+local entTypes = g.registry("ent type")
+g.entTypes = entTypes
 
--- def: POD values are default fields (copied onto each new ent); functions are hooks, looked up via g.types.get(e.type)
+-- def: POD values are default fields (copied onto each new ent); functions are hooks, looked up via g.entTypes.get(e.type)
 -- and never copied. Hooks: init(e) on the spawning side, update(e, dt) server, draw(e, pass) client, plus any event name.
-function g.defineType(name, def)
+function g.defineEntType(name, def)
   def.name, def.x, def.y, def.z = name, def.x or 0, def.y or 0, def.z or 0 -- every ent has a position
-  types.add(name, def)
+  entTypes.add(name, def)
 end
 
 ---------------------------------------------------------------- ents
@@ -53,7 +53,7 @@ local queries, flushes = {}, 0 -- [field] = {field =, flushes =, [q] = first ent
 -- Internal: inserts an ent with a given id. Used by server.spawn / client.spawn / net replicas. Visible to g.ents
 -- immediately, to g.query from the next flush. Re-adding an id (net resync) replaces the old copy.
 function g._add(id, typeName, fields)
-  local def = types.get(typeName)
+  local def = entTypes.get(typeName)
   local e = {}
   for k, v in pairs(def) do
     if type(v) == "table" then
@@ -155,14 +155,14 @@ local function traceDepth(level, depth)
   return traceDepth(level + 1, info.func == g.call and depth + 1 or depth)
 end
 
--- Fires an event: handlers in registration order, then the hook g.types[arg1.type][name] when arg1 is an ent.
+-- Fires an event: handlers in registration order, then the hook g.entTypes.get(arg1.type)[name] when arg1 is an ent.
 function g.call(name, arg1, ...)
   local hs = handlers[name] or error("Unknown event: " .. tostring(name), 2)
   if g.trace then print(string.rep("  ", traceDepth(3, 0)) .. name, type(arg1) == "table" and arg1.id or arg1) end
   if forwarded[name] and g.forward then g.forward(forwarded[name], arg1, ...) end
   for i = 1, #hs do hs[i](arg1, ...) end
   if type(arg1) == "table" and arg1.id and g.ents[arg1.id] == arg1 then
-    local hook = types.get(arg1.type)[name]
+    local hook = entTypes.get(arg1.type)[name]
     if hook then hook(arg1, ...) end
   end
 end

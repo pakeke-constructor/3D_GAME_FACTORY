@@ -67,9 +67,9 @@ end
 
 -- Full state: makes the replica equal to type defaults + fields - removed (keeps table identity).
 local function applyFull(id, typeName, fields, removed)
-  if gone[id] or not g.types.has(typeName) then return end
+  if gone[id] or not g.entTypes.has(typeName) then return end
   heard[id] = lovr.timer.getTime()
-  local def, e = g.types.get(typeName), g.ents[id]
+  local def, e = g.entTypes.get(typeName), g.ents[id]
   if not e or e.dead or e.type ~= typeName then
     e = g._add(id, typeName, fields)
   else

@@ -35,7 +35,7 @@ g.requireFolder("systems/server")
 g.call("load", args)
 net.start(args)
 
-local types, DT, MAX_TICKS = g.types, server.DT, 4
+local entTypes, DT, MAX_TICKS = g.entTypes, server.DT, 4
 local last, debt = lovr.timer.getTime(), 0
 while not quit:peek() do
   local now = lovr.timer.getTime()
@@ -46,7 +46,7 @@ while not quit:peek() do
     net.poll()
     g.call("tick", DT)
     for e in g.query("type") do
-      local update = types.get(e.type).update
+      local update = entTypes.get(e.type).update
       if update then update(e, DT) end
     end
     g.flush()

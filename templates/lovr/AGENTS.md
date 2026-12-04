@@ -17,7 +17,7 @@ main.lua                    forwards LOVR callbacks into events. No game code
 conf.lua                    window, identity
 src/events.lua              THE event tree (SSOT for game flow)
 src/components.lua          every ent field, documented (LuaLS only)
-src/content/<type>.lua      one file per ent type (g.defineType). Both sides
+src/content/<type>.lua      one file per ent type (g.defineEntType). Both sides
 src/content/keywords.lua    localization glossary
 src/systems/<side>/         shared/ server/ client/. Folder = side
 src/materials.lua           materials (client)
@@ -29,27 +29,27 @@ assets/                     models/ textures/ shaders/ post/ fonts/, by file bas
 localization/prompt.md      translator prompt
 ```
 - src/content/ and src/systems/ are auto-required (recursive, sorted). No manifests.
-- Types, events and packets must match on both sides (else "build mismatch"): define types in src/content/ only.
+- Ent types, events and packets must match on both sides (else "build mismatch"): define ent types in src/content/ only.
 - Example (replace): src/content/cube.lua, src/systems/server/world.lua, tools/sandbox/smoke.lua.
 
 ## Namespaces
-- `g.*` shared: `defineType defineEvent on call query get ents types`
+- `g.*` shared: `defineEntType defineEvent on call query get ents entTypes`
 - `server.*` server only: `spawn kill time DT`
 - `client.*` client only: `spawn kill restart args`
 On the wrong side the namespace is nil, so calls error.
 
 ## Ents
-- POD: numbers, strings, bools, flat tables of those. Refs are ids (`e.target = 1004`): `g.get(id)`.
+- Entities are POD tables. (numbers, strings, bool values only.). Refs are ids (`e.target = 1004`): `g.get(id)`.
 - Ids: server ents from 1000 up; client-only ents negative.
 - `server.spawn(type, fields) -> id`. `server.kill(id)`: idempotent, deferred to end of tick.
 - Components are plain fields (`e.model = "rock"`). `for e in g.query("model") do`: live ents with that field.
-  Ents spawned this tick may show up next tick. Spawning while iterating is safe.
+- (Ents spawned this tick may show up next tick. Spawning while iterating is safe.)
 - `init` runs on the spawning side only; replicas never run it.
 - Transform: `x y z` (meters, +Y up, -Z forward), `yaw pitch roll` (radians), `scale`.
 
 ```lua
 -- src/content/rock.lua
-g.defineType("rock", {
+g.defineEntType("rock", {
   model = "rock", hp = 3,                -- POD values = default fields
   update = function(e, dt) end,          -- server, every tick
   draw = function(e, pass) end,          -- client, optional (default: draws e.model)

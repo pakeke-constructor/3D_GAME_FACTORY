@@ -26,7 +26,7 @@ end
 local function full(e)
   table.clear(fields)
   table.clear(removed)
-  local def = g.types.get(e.type)
+  local def = g.entTypes.get(e.type)
   for k, v in pairs(e) do
     if k ~= "id" and k ~= "type" and not (net.isDefaultKey(def, k) and net.eq(def[k], v)) then fields[k] = v end
   end

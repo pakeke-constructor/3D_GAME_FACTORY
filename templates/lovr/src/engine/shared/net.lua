@@ -164,12 +164,12 @@ end
 
 ---------------------------------------------------------------- content hash
 
--- Hash over packets, events and types (definition order): mismatched builds are rejected at hello, not desynced later.
+-- Hash over packets, events and ent types (definition order): mismatched builds are rejected at hello, not desynced later.
 function net.contentHash()
   local b = buffer.new()
   for _, p in ipairs(packets) do b:put(p.name, p.dir, p.channel, table.concat(p.schema, ","), ";") end
   for _, e in ipairs(g.events.list) do b:put(e.name, ";") end
-  for _, t in ipairs(g.types.list) do b:put(t.name, ";") end
+  for _, t in ipairs(g.entTypes.list) do b:put(t.name, ";") end
   local s, h = b:tostring(), 5381
   for i = 1, #s do h = bit.band(h * 33 + s:byte(i), 0x7fffffff) end
   return h

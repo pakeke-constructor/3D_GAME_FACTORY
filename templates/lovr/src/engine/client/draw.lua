@@ -261,7 +261,7 @@ function client.renderFrame(out)
   s:setProjection(1, P:perspective(cam.fov, w / h, cam.near, 0))
   -- record: type draw hooks (else e.model), then the draw event
   for e in g.query("type") do
-    local draw = g.types.get(e.type).draw
+    local draw = g.entTypes.get(e.type).draw
     if draw then draw(e, s) elseif e.model then client.drawEnt(e) end
   end
   g.call("draw", s)

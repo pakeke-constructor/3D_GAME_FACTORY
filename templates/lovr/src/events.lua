@@ -1,6 +1,6 @@
 -- THE event tree. SSOT for game flow: indentation = who fires what. Loaded on both sides.
 -- Format: g.defineEvent(name, def?) -- (args): meaning. Fired by: ...
--- Hook in with g.on(name, fn) at module top level. An ent as arg1 also gets g.types[e.type][name](e, ...).
+-- Hook in with g.on(name, fn) at module top level. An ent as arg1 also gets g.entTypes.get(e.type)[name](e, ...).
 -- {forwardToClient = true}: the server's g.call is re-fired on every client (visual-only handlers there).
 
 ---------------------------------------------------------------- engine (don't remove; the engine fires these)
