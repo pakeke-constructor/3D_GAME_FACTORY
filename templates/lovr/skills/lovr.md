@@ -1,3 +1,7 @@
+---
+name: lovr
+description: "LOVR 0.19 gotchas: math (vector/quaternion), shaders, physics, missing APIs. Read before writing LOVR code."
+---
 # LOVR 0.19 primer (LuaJIT)
 Gaps in your LOVR knowledge. For anything else, check `lovr_docs(...)` instead of guessing.
 

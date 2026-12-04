@@ -1,3 +1,7 @@
+---
+name: draw
+description: "Drawing: assets, drawing ents, materials, pods (particles), visual components."
+---
 # Drawing: models, materials, shaders
 Everything is immediate mode: nothing is retained between frames, so nothing can go stale.
 
@@ -52,7 +56,7 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
 - Every other key is sent to the shader by name: number, `{x,y,z,w}`, `"#rrggbb[aa]"` (colour, linear vec4), other
   string = texture. A key the shader doesn't declare errors on first use. Variables a material doesn't set are ZERO.
 - No `material` = material "default" (src/materials.lua, assets/shaders/default.glsl): the model's own glTF colours/textures,
-  tinted, unlit (shape comes from SSAO, RENDER.md):
+  tinted, unlit (shape comes from SSAO, skills/render.md):
   `sunColor` where lit, `ambient` in sun shadow.
 
 ## Shaders (game-owned: rewrite freely for the look)
@@ -64,5 +68,5 @@ client.defineMaterial("crate", { shader = "toon", tex = "crate_wood" })      -- 
   declares a uniform of that name. Opt in by declaring it.
 
 ## Frame
-Order, shadows, post, HUD: RENDER.md. `pass:getStats().draws` == bucket count.
+Order, shadows, post, HUD: skills/render.md. `pass:getStats().draws` == bucket count.
 Animated/skinned models can't share a pose across instances: not supported yet.

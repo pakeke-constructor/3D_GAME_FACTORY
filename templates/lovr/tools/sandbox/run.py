@@ -1,4 +1,4 @@
-"""Runs sandbox scripts (SANDBOX.md): one LOVR process per script, the first one hosts, the rest join.
+"""Runs sandbox scripts (skills/sandbox.md): one LOVR process per script, the first one hosts, the rest join.
 
 python tools/sandbox/run.py .workspace/a.lua [b.lua ...] [--headless] [--resolution WxH] [--timeout S]
 python tools/sandbox/run.py --model <name> out.png   # sectional sheet of a model, nothing else needed

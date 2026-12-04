@@ -22,7 +22,7 @@ g.defineEvent("resize")              -- (w, h): client
 
 g.defineEvent("init")                -- (e): an ent was spawned on this side (not for replicas). Fired by server.spawn/client.spawn
 
--- net (see NET.md)
+-- net (see skills/net.md)
 g.defineEvent("peerJoined")          -- (peerId): server. A client passed hello. Spawn its player with owner = peerId
 g.defineEvent("peerLeft")            -- (peerId): server. Its ents stay until you kill them
 g.defineEvent("input")               -- (peerId, data): server. client.sendInput(data) arrived. data is POD: validate it

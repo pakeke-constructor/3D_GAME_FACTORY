@@ -1,5 +1,5 @@
 -- The ONE text entry point: client.drawText. Plain strings go straight to Pass:text. Strings with `{` or `}` are
--- richtext: layout (parse + Font:getVertices, cached) -> per-glyph effects -> one mesh draw. Tags and effects: TEXT.md.
+-- richtext: layout (parse + Font:getVertices, cached) -> per-glyph effects -> one mesh draw. Tags and effects: skills/text.md.
 
 local effects, icons = g.registry("text effect"), g.registry("text icon")
 
@@ -125,7 +125,7 @@ local function applyFx(l, n, t, r, g_, b, a)
   for k = 1, #stack do stack[k].fn(stack[k].args, gl, i, t) end
 end
 
--- Draws text at (x, y, z). str may contain richtext tags (TEXT.md). All opts optional:
+-- Draws text at (x, y, z). str may contain richtext tags (skills/text.md). All opts optional:
 --   scale (1 = 1m line height), color (hex or {r,g,b,a}), font (name in assets/fonts/), wrap (meters, before scale),
 --   align ("left"|"center"|"right"), valign ("top"|"middle"|"bottom"), orientation (quaternion; billboards pass the camera's)
 function client.drawText(pass, str, x, y, z, opts)

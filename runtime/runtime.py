@@ -5,6 +5,7 @@ Usage: python runtime/runtime.py [new <project_id>]. Uses the ex6 pinned in ex6-
 """
 import os, sys, time, glob, shutil, subprocess, traceback
 from collections import Counter
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECTS = os.path.join(ROOT, "projects")
@@ -23,7 +24,7 @@ def pinned_ex6():
 
 sys.path.insert(0, os.environ.get("EX6_DIR") or pinned_ex6())
 import ex6
-from _ex6 import beads
+from _ex6 import beads, skills
 from _ex6.agents_long_horizon import run
 import agents
 
@@ -68,6 +69,8 @@ def step(app, proj, attempts):
     """Do one task in proj on a fresh branch, then fast-forward master. Returns False if there was nothing to do."""
     os.chdir(proj) # beads.py and some ex6 tools work on cwd
     reset(proj)
+    skills._skills_dir = Path(proj, "skills") # ex6 fixes it at import; skills are per project
+    skills.refresh_skill_doc()
     task = next_task(proj, attempts)
     if not task:
         return False

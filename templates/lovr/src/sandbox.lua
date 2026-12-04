@@ -1,4 +1,4 @@
--- Sandbox scripts + live REPL (SANDBOX.md). Required by main.lua only with --sandbox=<script> or --live.
+-- Sandbox scripts + live REPL (skills/sandbox.md). Required by main.lua only with --sandbox=<script> or --live.
 -- A script (or live chunk) is a coroutine resumed once per frame, in an env of the helpers below over _G.
 local A, WS = client.args, ".workspace/"
 local FOV, TILE, REC_TILE = 1, 512, 256

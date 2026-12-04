@@ -1,5 +1,5 @@
 -- Bench mode (`lovr . --bench[=frames]`, default 300): fixed dt, seeded RNG, then one line per submitted pass + a
--- total, checked against src/bench.lua budgets; over budget exits 1. Required by main.lua only in bench mode. RENDER.md.
+-- total, checked against src/bench.lua budgets; over budget exits 1. Required by main.lua only in bench mode. skills/render.md.
 local FRAMES, WARMUP, DT = tonumber(client.args.bench) or 300, 30, 1 / 60
 local budget = require("bench")
 local cpu, gpu, passGpu = {}, {}, {} -- ms: per measured frame (CPU update..submit, GPU all passes), per pass total

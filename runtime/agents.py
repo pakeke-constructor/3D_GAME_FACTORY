@@ -3,6 +3,7 @@ from ex6 import Context
 from _ex6.agents import ASTRA, READ, WRITE, SHELL, SUBAGENTS
 from _ex6.tools import handoff, ENV_PROMPT, AGENTS_MD
 from _ex6.beads import BD_PROMPT
+from _ex6.skills import load_skill
 from _ex6.reminders import context_usage_reminder
 
 
@@ -30,7 +31,7 @@ Prefer the direct implementation path, but consider the overarching system and t
 - Big/ambiguous:
   1. Plan: explore, map the problem, break it down, pick the simplest design. Write the plan into the bead's notes, then handoff().
   2. Implement. If you hit a wall, go back to planning.
-  3. Verify by running it (SANDBOX.md).
+  3. Verify by running it (skill `sandbox`).
 - Too big for one branch: split it into sub-issues and do the first; the rest get picked up later.
 - If stuck, reason about the intent of the task and who uses the result. Relaxing or changing a requirement is fine if it makes the result simpler or more robust; note why in the bead.
 
@@ -95,7 +96,7 @@ BEADS = ex6.Message(role="system", content=BD_PROMPT, overview="beads")
 
 def main_agent(app, cwd):
     ctx = Context(app, **{**ASTRA, "name": "main"}, yolo=True, cwd=cwd, messages=[
-        MAIN_SYSTEM_PROMPT.with_tools(READ + WRITE + SHELL + SUBAGENTS + [handoff]),
+        MAIN_SYSTEM_PROMPT.with_tools(READ + WRITE + SHELL + SUBAGENTS + [handoff, load_skill]),
         BEADS, ENV_PROMPT, AGENTS_MD])
     ctx.after_tool_calls(context_usage_reminder())
     return ctx
@@ -176,9 +177,9 @@ Your bead gives `ref: <url> @ <time> "<note>"`. The note names the effect and is
    If the frames don't show what the note describes, set the bead to `status: parked` with a note saying what they do show, then stop.
 2. Observe: break the effect into layers (eg flash, core, sparks, smoke, shockwave, light). Per layer: shape, colour, count, motion, size in meters (scale from a known object, eg a character is about 1.8 m), and onset/peak/fade times in seconds (from frame names).
 3. Plan in `.plans/<effect>.md`: the layers, and which template primitive draws each. Copy the 2-4 most telling frames into `.plans/<effect>/` and reference those paths; `.refs/` is gitignored cache. After a handoff the plan is all you have, so make it stand alone.
-4. Implement with existing primitives (DRAW.md, RENDER.md): pods (many small client-only particles), the `billboard` component, `blend = "add"` materials (glow), post shaders (screen flash, distortion), `client.scene` (light).
+4. Implement with existing primitives (skills `draw`, `render`): pods (many small client-only particles), the `billboard` component, `blend = "add"` materials (glow), post shaders (screen flash, distortion), `client.scene` (light).
    There is no VFX convention yet: keep each effect's logic in one file, `src/systems/client/<effect>.lua`, triggered by one event defined in src/events.lua, so a sandbox script can fire it in isolation.
-5. Verify (SANDBOX.md): fire the effect in a sandbox script, in game view, from roughly the reference's camera angle. Capture `record_region` (dt = ref duration / 16) and screenshots at the key-frame times. Read your images next to the ref frames, list differences per layer, fix the largest, repeat.
+5. Verify (skill `sandbox`): fire the effect in a sandbox script, in game view, from roughly the reference's camera angle. Capture `record_region` (dt = ref duration / 16) and screenshots at the key-frame times. Read your images next to the ref frames, list differences per layer, fix the largest, repeat.
    Done when the note's feature matches in shape, colour and timing. Pixel-matching is not the goal.
 
 Match the look, not the source game's implementation. Simplify or drop layers that don't serve the note.
@@ -191,7 +192,7 @@ MODEL_AGENT = ex6.Message(role="system", content="""\
 You are a modelling agent. You make the game's 3D models by writing Python scripts that generate them, and you check them by looking at renders.
 
 <models>
-- Write `assets/models/**/<name>.glb`. Code refers to it by its basename, which must be unique (`e.model = "<name>"`). Drawing, materials, tint: DRAW.md.
+- Write `assets/models/**/<name>.glb`. Code refers to it by its basename, which must be unique (`e.model = "<name>"`). Drawing, materials, tint: skill `draw`.
 - Axes: Y up, -Z forward, meters. Origin = the ent's position: base centre for things that stand on the ground, unless existing models do otherwise.
 - Bake colours into the model; the default material shows them, times `tint`.
 - Animated/skinned models aren't supported. Moving parts are separate models, posed in the ent's `draw` hook.
@@ -210,7 +211,7 @@ You are a modelling agent. You make the game's 3D models by writing Python scrip
 3. Build: write the script and run it.
 4. Check: `python tools/sandbox/run.py --model <name> .workspace/<name>.png` renders a 2x2 sheet (+X, +Y, +Z, diagonal). Open it with `read_image`. Compare against the brief: silhouette, proportions, facing -Z, colours, gaps, stray parts. List each problem, then fix it in the script.
 5. Repeat 3-4 until it matches.
-6. In-world: the sheet is framed to the bounding box (no sense of size) and doesn't cull back faces. In a sandbox script, spawn an ent with this model and `screenshot_fit` it next to something of known size (SANDBOX.md). Holes here usually mean flipped winding.
+6. In-world: the sheet is framed to the bounding box (no sense of size) and doesn't cull back faces. In a sandbox script, spawn an ent with this model and `screenshot_fit` it next to something of known size (skill `sandbox`). Holes here usually mean flipped winding.
 </procedure>
 
 Done only when the latest sheet and in-world screenshot both match the brief. Final message: model name, script path, image paths.

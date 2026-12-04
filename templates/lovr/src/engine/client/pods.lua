@@ -1,5 +1,5 @@
 -- Pods: thousands of tiny client-only things with logic (gibs, sparks, popups, homing pickups). Not ents: no ids,
--- no table per pod, no GC. One array per field per type, swap-with-last removal. Docs: DRAW.md (Pods).
+-- no table per pod, no GC. One array per field per type, swap-with-last removal. Docs: skills/draw.md (Pods).
 local pods = g.registry("pod")
 
 -- def: maxCount (500; spawn returns nil at the cap), life (seconds, default forever), gravity (units/s^2 down),

@@ -1,10 +1,14 @@
+---
+name: render
+description: "Rendering: frame order, scene/lighting, shaders, post-processing, HUD, perf bench."
+---
 # Rendering: frame order, shaders, post, HUD
 The engine fixes the frame order and file layout, never the look. Every visual choice lives in game-owned files you
 rewrite freely: `assets/shaders/`, `assets/post/`, `src/post.lua`, `src/materials.lua`, `client.scene`. Pipeline code: src/engine/client/draw.lua.
 
 ## Frame (client.renderFrame, fixed order; plug in, don't reorder)
 0. Record: every ent's type `draw(e, pass)` hook in ent space (else `e.model` draws itself), then the `draw` event
-   (world space). Only `client.drawModel` here (DRAW.md); it queues instanced draws.
+   (world space). Only `client.drawModel` here (skills/draw.md); it queues instanced draws.
 1. Shadow: casters (`shadow ~= false`) into the sun's shadow map with `assets/shaders/depth.glsl`.
 2. Opaque: one instanced draw per (material, model).
 3. Transparent: `blend` materials back to front, then the `drawTransparent(pass)` event: immediate world-space draws
@@ -23,7 +27,7 @@ Engine-set every frame: `time`, `inverseProjection` (camera clip -> view space, 
 `camera.target`.
 
 ## Shaders
-- Material shaders: `assets/shaders/<name>.glsl` (+ optional `.vert.glsl`); rules in DRAW.md. Snippets:
+- Material shaders: `assets/shaders/<name>.glsl` (+ optional `.vert.glsl`); rules in skills/draw.md. Snippets:
   `assets/shaders/lib/`, `#include "assets/shaders/lib/x.glsl"` (path from the project root).
 - Post effects: `assets/post/<name>.glsl`, fragment `vec4 lovrmain()` on a fullscreen triangle. Input colour (scene, or the
   previous effect) = `getPixel(ColorTexture, UV)`, HDR linear (rgba16f). Optional `uniform texture2D sceneDepth;`

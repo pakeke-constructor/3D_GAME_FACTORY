@@ -1,4 +1,4 @@
--- Immediate-mode, auto-instanced model drawing + materials. Docs: DRAW.md.
+-- Immediate-mode, auto-instanced model drawing + materials. Docs: skills/draw.md.
 -- drawModel only records into a bucket per (material, model); each bucket is ONE instanced draw.
 -- Buckets are emptied every frame, so nothing retained can go stale. Warm frames allocate nothing.
 
@@ -8,7 +8,7 @@ local RESERVED = { shader = true, blend = true, shadow = true, cull = true }
 local materials = g.registry("material")
 local resolved = {} -- [name] = {shader, sends = {[var] = value}, blend, cull, shadow}; defs are immutable
 
--- def: reserved keys (see RESERVED and DRAW.md); every other key is a shader variable.
+-- def: reserved keys (see RESERVED and skills/draw.md); every other key is a shader variable.
 client.defineMaterial = materials.add
 
 local colors = {} -- memo: "#rrggbb[aa]" -> linear {r, g, b, a}
@@ -49,7 +49,7 @@ end
 ---------------------------------------------------------------- scene inputs
 
 -- Per-frame scene inputs: every key is sent to every material and post shader that declares a variable with that name.
--- The engine also sets time, shadowMap, shadowSampler, lightViewProj (RENDER.md).
+-- The engine also sets time, shadowMap, shadowSampler, lightViewProj (skills/render.md).
 client.scene = {
   sunDirection = { 0.4, 1, 0.3 }, -- towards the sun
   sunColor = { 1, 1, 1 },
@@ -253,7 +253,7 @@ end
 
 local V, P = lovr.math.newMat4(), lovr.math.newMat4()
 
--- The whole frame, in this fixed order (RENDER.md), rendered from client.camera into `out` (the window pass, or any
+-- The whole frame, in this fixed order (skills/render.md), rendered from client.camera into `out` (the window pass, or any
 -- texture pass: reuse it, its targets are cached per pass), then submitted. Returns the submitted passes (shadow,
 -- scene, post..., out). The ONE place frame orchestration lives.
 function client.renderFrame(out)

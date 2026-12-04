@@ -1,3 +1,7 @@
+---
+name: sandbox
+description: "Checking your work: sandbox scripts, screenshots, live REPL. Read before verifying anything."
+---
 # Sandbox
 You can't play the game. To check that something works or looks right, boot it from a script, then read the log and
 the images. Code: src/sandbox.lua (helpers), tools/sandbox/run.py (runner).

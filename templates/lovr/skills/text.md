@@ -1,3 +1,7 @@
+---
+name: text
+description: "Text: client.drawText, rich text tags, fonts."
+---
 # Text
 ALL text (world labels, nametags, popups, HUD) goes through one call:
 ```lua

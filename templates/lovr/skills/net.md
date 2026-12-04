@@ -1,3 +1,7 @@
+---
+name: net
+description: "Networking: server/client Lua states, replication, client input, packets. Read before touching anything that syncs."
+---
 # Networking
 There is ALWAYS a server, in its own Lua state (src/engine/server/boot.lua), even in singleplayer: the local client talks
 to it through a thread-Channel transport with the ENet API, so singleplayer and multiplayer run the same code.

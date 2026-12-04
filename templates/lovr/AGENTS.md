@@ -1,14 +1,9 @@
 # Game (LOVR 0.19 template)
 Multiplayer 3D game: LOVR 0.19 (LuaJIT) + ENet. There is ALWAYS a server, in its own Lua state (a lovr.thread), even in singleplayer.
-Read the doc for your task before the code.
+Load the skill for your task before reading code.
 
 ## Docs
-- LOVR.md: 0.19 gotchas (math, shaders, physics, missing APIs). Everything else: `lovr_docs`
-- NET.md: replication, client input, packets
-- DRAW.md: assets, drawing ents, materials, pods, visual components
-- RENDER.md: frame order, scene, shaders, post, bench
-- TEXT.md: drawText, rich text tags, fonts
-- SANDBOX.md: checking your work (scripts, screenshots, live REPL)
+- skills/*.md: `load_skill(name)`. lovr (0.19 gotchas; everything else: `lovr_docs`), net, draw, render, text, sandbox
 - SCRATCH_MEMORY.md: this project's lessons. Gotchas and decisions go there, not here
 
 ## Layout
@@ -76,11 +71,11 @@ Every player-visible string goes through `loc`. English text is the key. Details
 - Switch: `loc.setLocale("fr")` + `client.restart()`. Test: `lovr . --locale=fr`.
 
 ## Text, drawing, multiplayer
-- Text: all of it (3D and HUD) via `client.drawText(pass, str, x, y, z, opts)`. TEXT.md.
+- Text: all of it (3D and HUD) via `client.drawText(pass, str, x, y, z, opts)`. skill `text`.
 - Drawing: set `e.model` (+ `e.material`, `e.tint`), or call `client.drawModel(...)` in a `draw` hook. Immediate mode,
-  auto-instanced: one draw call per (model, material). DRAW.md, RENDER.md.
+  auto-instanced: one draw call per (model, material). skills `draw`, `render`.
 - Multiplayer: server-authoritative; every server ent field replicates. Clients send intent with `client.sendInput(data)`
-  (server event `input(peerId, data)`). `e.owner = peerId` lets that client move the ent. NET.md.
+  (server event `input(peerId, data)`). `e.owner = peerId` lets that client move the ent. skill `net`.
 
 ## Commands
 - `lovr .` singleplayer. `--host=7777` host. `--join=ip:7777` join.

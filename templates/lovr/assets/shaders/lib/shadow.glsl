@@ -1,4 +1,4 @@
-// Sun shadow from the engine's shadow map (client.scene: shadowMap, shadowSampler, lightViewProj; RENDER.md).
+// Sun shadow from the engine's shadow map (client.scene: shadowMap, shadowSampler, lightViewProj; skills/render.md).
 // sunShadow(PositionWorld): 1 = lit, 0 = shadowed, soft at the edges. Outside the shadow map = lit.
 uniform texture2D shadowMap;
 uniform sampler shadowSampler;
