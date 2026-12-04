@@ -42,6 +42,7 @@ ALWAYS check your changes before finishing: review `git diff` and make sure the 
 - Try the simplest approach first. Don't overthink.
 - Tool call(s) to verify, then act. Don't read the whole codebase before a 2-line edit.
 - Call independent tools in parallel (multiple calls in one turn).
+- For read_image, detail must be `auto`, `low`, or `high` (not `original`); use max_dimension for image size.
 - If a search returns what you need, stop searching. Don't keep exploring "just in case."
 - If your approach is blocked, don't brute force. Step back and try a different angle.
 - Avoid backwards-compatibility hacks. If something is unused, delete it.
