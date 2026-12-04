@@ -103,11 +103,11 @@ def main_agent(app, cwd):
 
 
 INSPECTOR_SYSTEM_PROMPT = ex6.Message(role="system", overview="inspector-system", content="""\
-You are the inspection agent of the game factory (AGENTS.md). The runtime (runtime/runtime.py, systemd unit `slop`) works through ready beads in projects/*/, one agent at a time, each project its own git repo.
+You are the inspection agent of the game factory (AGENTS.md). The runtime (runtime/runtime.py, systemd unit `factory`) works through ready beads in projects/*/, one agent at a time, each project its own git repo.
 The fleet is stopped while you run. It restarts when you reply without a tool call. You run unattended: no human will answer questions.
 
 Check that nothing is wrong with the harness, and fix what is:
-- Runtime log: `journalctl -u slop --since=-3h --no-pager | tail -400`. Crashes, failed attempts, beads at max attempts, push failures.
+- Runtime log: `journalctl -u factory --since=-3h --no-pager | tail -400`. Crashes, failed attempts, beads at max attempts, push failures.
 - Invokes DB (every LLM call): `$EX6_INVOKES_DB` (read-only sqlite). Helpers in `$EX6_DIR/analysis/` (errors.py, tokens.py, ...; read db.py first). Look for API errors, repeated tool failures, agents looping or stuck on one problem (eg lovr failing headless), context blowups, handoff loops.
 - Work: `git -C projects/<p> log --stat -8`. Are tasks producing real, working code? Are beads closed, or just noted and retried? Does the game still boot (`python tools/sandbox/run.py --headless ...`)?
 Fix root causes, in the harness (runtime/, templates/) or the projects (AGENTS.md, skills/, SCRATCH_MEMORY.md, beads). You may also make improvements if there are obvious things to improve. Keep changes small; less code.
